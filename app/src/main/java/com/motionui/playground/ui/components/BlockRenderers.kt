@@ -41,6 +41,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -179,6 +180,18 @@ fun NodeSurfaceRenderer(node: CanvasNode) {
         BorderStroke(effectiveStrokeWidth.dp, strokeOverride ?: tokens.surfaceBorder)
     } else null
     val surfaceColor = fillOverride ?: tokens.surfaceElevated
+    val shape = RoundedCornerShape(radius)
+    val cardSurfaceModifier = Modifier
+        .fillMaxSize()
+        .clip(shape)
+        .background(surfaceColor)
+        .then(
+            if (effectiveStrokeWidth > 0f) {
+                Modifier.border(effectiveStrokeWidth.dp, strokeOverride ?: tokens.surfaceBorder, shape)
+            } else {
+                Modifier
+            }
+        )
     val weight = if (node.isBold) FontWeight.SemiBold else FontWeight.Normal
     val align = when (node.textAlign) {
         NodeTextAlign.START -> TextAlign.Start
@@ -890,8 +903,8 @@ fun NodeSurfaceRenderer(node: CanvasNode) {
         }
 
         ElementType.FROSTED_GLASS_CARD -> {
-            val frostBg = (customFill ?: tokens.surface).copy(alpha = 0.74f)
-            val frostBorder = (customStroke ?: tokens.accent).copy(alpha = 0.45f)
+            val frostBg = (fillOverride ?: tokens.surfaceElevated).copy(alpha = 0.74f)
+            val frostBorder = (strokeOverride ?: tokens.accent).copy(alpha = 0.45f)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -938,7 +951,7 @@ fun NodeSurfaceRenderer(node: CanvasNode) {
                         .fillMaxWidth(0.92f)
                         .height(16.dp)
                         .clip(shape)
-                        .background((customFill ?: tokens.surface).copy(alpha = 0.5f))
+                        .background((fillOverride ?: tokens.surfaceElevated).copy(alpha = 0.5f))
                 )
                 Row(
                     modifier = cardSurfaceModifier
@@ -971,7 +984,7 @@ fun NodeSurfaceRenderer(node: CanvasNode) {
                             .background(tokens.accent)
                             .padding(horizontal = 10.dp, vertical = 5.dp)
                     ) {
-                        Text("Undo", color = tokens.onAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Undo", color = tokens.accentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1103,7 +1116,7 @@ fun NodeSurfaceRenderer(node: CanvasNode) {
                     ) {
                         Text(
                             text = label,
-                            color = if (active) tokens.onAccent else tokens.surfaceMuted,
+                            color = if (active) tokens.accentText else tokens.surfaceMuted,
                             fontSize = 12.sp,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
                         )

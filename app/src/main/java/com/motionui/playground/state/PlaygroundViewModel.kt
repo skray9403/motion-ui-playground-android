@@ -332,6 +332,13 @@ class PlaygroundViewModel : ViewModel() {
                 ElementType.ICON_BADGE -> "★"
                 ElementType.CHAT_BUBBLE -> "Smooth 120Hz spring!"
                 ElementType.MEDIA_PLAYER -> "Midnight City"
+                ElementType.SHIMMER_SKELETON -> "Loading Skeleton"
+                ElementType.FROSTED_GLASS_CARD -> "Frosted Surface"
+                ElementType.SONNER_TOAST -> "Saved to Cloud"
+                ElementType.ELASTIC_SCRUBBER -> "Playback Scrubber"
+                ElementType.CHART_CARD -> "Frame Metrics"
+                ElementType.SWIPE_ROW -> "Swipe Action Row"
+                ElementType.FLOATING_TAB_BAR -> "Home · Explore · Library"
             },
             subtitle = when (type) {
                 ElementType.FRAME_CONTAINER -> "Auto-grouped surface"
@@ -617,7 +624,7 @@ class PlaygroundViewModel : ViewModel() {
     }
 
     fun addNodeFromDriveTemplate(kit: DriveDesignKit, template: DriveKitTemplate) {
-        pushUndo()
+        pushHistory()
         val screen = uiState.activeScreen
         val type = DriveUrlUtils.resolveElementType(template.type)
         val topZ = (screen.nodes.maxOfOrNull { it.zIndex } ?: 0) + 1
@@ -636,7 +643,7 @@ class PlaygroundViewModel : ViewModel() {
             widthDp = template.wDp.coerceIn(48f, uiState.canvasWidthDp - 16f),
             heightDp = template.hDp.coerceIn(36f, uiState.canvasHeightDp - 32f),
             zIndex = topZ,
-            cornerRadiusDp = template.cornerRadiusDp,
+            cornerRadiusOverrideDp = template.cornerRadiusDp,
             fillHex = template.fillHex.ifBlank { kit.theme.cardHex },
             strokeHex = template.strokeHex.ifBlank { kit.theme.borderHex },
             strokeWidthDp = template.strokeWidthDp,
@@ -648,27 +655,25 @@ class PlaygroundViewModel : ViewModel() {
                 delayMs = (count % 4) * 35
             )
         )
-        updateActiveScreen { s -> s.copy(nodes = s.nodes + newNode) }
+        mutateActiveNodes { nodes -> nodes + newNode }
         uiState = uiState.copy(selectedNodeId = newNode.id)
     }
 
     fun applyDriveKitThemeToActiveArtboard(kit: DriveDesignKit) {
-        pushUndo()
-        updateActiveScreen { screen ->
-            screen.copy(
-                nodes = screen.nodes.map { node ->
-                    node.copy(
-                        fillHex = kit.theme.cardHex,
-                        strokeHex = kit.theme.borderHex,
-                        strokeWidthDp = kit.theme.borderWidthDp,
-                        cornerRadiusDp = kit.theme.cornerRadiusDp,
-                        spring = node.spring.copy(
-                            stiffness = kit.theme.defaultStiffness,
-                            dampingRatio = kit.theme.defaultDampingRatio
-                        )
+        pushHistory()
+        mutateActiveNodes { nodes ->
+            nodes.map { node ->
+                node.copy(
+                    fillHex = kit.theme.cardHex,
+                    strokeHex = kit.theme.borderHex,
+                    strokeWidthDp = kit.theme.borderWidthDp,
+                    cornerRadiusOverrideDp = kit.theme.cornerRadiusDp,
+                    spring = node.spring.copy(
+                        stiffness = kit.theme.defaultStiffness,
+                        dampingRatio = kit.theme.defaultDampingRatio
                     )
-                }
-            )
+                )
+            }
         }
         uiState = uiState.copy(
             driveSyncStatus = "Applied '${kit.name}' tokens to ${uiState.activeScreen.name}.",
