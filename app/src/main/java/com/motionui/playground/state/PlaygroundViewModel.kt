@@ -643,7 +643,7 @@ class PlaygroundViewModel : ViewModel() {
             widthDp = template.wDp.coerceIn(48f, uiState.canvasWidthDp - 16f),
             heightDp = template.hDp.coerceIn(36f, uiState.canvasHeightDp - 32f),
             zIndex = topZ,
-            cornerRadiusOverrideDp = template.cornerRadiusDp,
+            cornerRadiusOverrideDp = template.cornerRadiusDp.toFloat(),
             fillHex = template.fillHex.ifBlank { kit.theme.cardHex },
             strokeHex = template.strokeHex.ifBlank { kit.theme.borderHex },
             strokeWidthDp = template.strokeWidthDp,
@@ -667,7 +667,7 @@ class PlaygroundViewModel : ViewModel() {
                     fillHex = kit.theme.cardHex,
                     strokeHex = kit.theme.borderHex,
                     strokeWidthDp = kit.theme.borderWidthDp,
-                    cornerRadiusOverrideDp = kit.theme.cornerRadiusDp,
+                    cornerRadiusOverrideDp = kit.theme.cornerRadiusDp.toFloat(),
                     spring = node.spring.copy(
                         stiffness = kit.theme.defaultStiffness,
                         dampingRatio = kit.theme.defaultDampingRatio
