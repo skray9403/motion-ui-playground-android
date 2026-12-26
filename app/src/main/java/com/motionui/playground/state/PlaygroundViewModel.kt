@@ -1,509 +1,550 @@
 package com.motionui.playground.state
 
-import android.app.Application
-import android.content.Context
-import androidx.lifecycle.AndroidViewModel
-import com.motionui.playground.engine.ExportGenerator
-import com.motionui.playground.model.BlockType
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import com.motionui.playground.data.DesignLanguages
+import com.motionui.playground.engine.CanvasSnapEngine
+import com.motionui.playground.model.AppShell
+import com.motionui.playground.model.CanvasNode
+import com.motionui.playground.model.ElementType
 import com.motionui.playground.model.LanguageId
-import com.motionui.playground.model.LayoutWidth
-import com.motionui.playground.model.PlaygroundAppState
-import com.motionui.playground.model.PlaygroundBlock
 import com.motionui.playground.model.PlaygroundScreenModel
-import com.motionui.playground.model.ShellDesign
-import com.motionui.playground.model.TapAction
+import com.motionui.playground.model.PlaygroundSnapshot
+import com.motionui.playground.model.ScreenTransitionType
+import com.motionui.playground.model.SnapGuide
+import com.motionui.playground.model.SpringConfig
+import com.motionui.playground.model.StarterTemplate
 import com.motionui.playground.model.TapActionType
-import com.motionui.playground.model.TransitionId
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.serialization.encodeToString
+import com.motionui.playground.model.TransitionPreset
 import java.util.UUID
 
-enum class StarterTemplate(val label: String) {
-    MOBILE_CHAT("Mobile Chat"),
-    DESKTOP_SETTINGS("GNOME Settings"),
-    BLANK("Blank")
+data class PlaygroundUiState(
+    val shell: AppShell = AppShell.M3E,
+    val screens: List<PlaygroundScreenModel> = emptyList(),
+    val activeScreenId: String = "",
+    val selectedNodeId: String? = null,
+    val isPlayMode: Boolean = false,
+    val speedMultiplier: Float = 1.0f,
+    val replayTick: Int = 0,
+    val snapToGrid: Boolean = true,
+    val showDotGrid: Boolean = true,
+    val canvasWidthDp: Float = 376f,
+    val canvasHeightDp: Float = 720f,
+    val activeGuides: List<SnapGuide> = emptyList(),
+    val draggingNodeId: String? = null,
+    val activeTemplate: StarterTemplate = StarterTemplate.MOBILE_CHAT
+) {
+    val activeScreen: PlaygroundScreenModel
+        get() = screens.firstOrNull { it.id == activeScreenId } ?: screens.first()
+
+    val selectedNode: CanvasNode?
+        get() = activeScreen.nodes.firstOrNull { it.id == selectedNodeId }
 }
 
-class PlaygroundViewModel(application: Application) : AndroidViewModel(application) {
-    private val prefs = application.getSharedPreferences("motion_ui_playground_v3", Context.MODE_PRIVATE)
-    private val storageKey = "app_state_json"
+class PlaygroundViewModel : ViewModel() {
+    var uiState by mutableStateOf(buildInitialState(StarterTemplate.MOBILE_CHAT))
+        private set
 
-    private val _state = MutableStateFlow(loadSavedOrDefault())
-    val state: StateFlow<PlaygroundAppState> = _state.asStateFlow()
+    private fun uid(): String = UUID.randomUUID().toString().take(8)
 
-    private val _playMode = MutableStateFlow(false)
-    val playMode: StateFlow<Boolean> = _playMode.asStateFlow()
-
-    private val _selectedUid = MutableStateFlow<String?>(null)
-    val selectedUid: StateFlow<String?> = _selectedUid.asStateFlow()
-
-    private val _navHistory = MutableStateFlow<List<String>>(emptyList())
-    val navHistory: StateFlow<List<String>> = _navHistory.asStateFlow()
-
-    private val _activeTransitionOverride = MutableStateFlow<TransitionId?>(null)
-    val activeTransitionOverride: StateFlow<TransitionId?> = _activeTransitionOverride.asStateFlow()
-
-    private val _liveToast = MutableStateFlow<String?>(null)
-    val liveToast: StateFlow<String?> = _liveToast.asStateFlow()
-
-    private val _liveSheetTitle = MutableStateFlow<String?>(null)
-    val liveSheetTitle: StateFlow<String?> = _liveSheetTitle.asStateFlow()
-
-    private val _replayNonce = MutableStateFlow(0)
-    val replayNonce: StateFlow<Int> = _replayNonce.asStateFlow()
-
-    private fun loadSavedOrDefault(): PlaygroundAppState {
-        val raw = prefs.getString(storageKey, null)
-        if (!raw.isNullOrBlank()) {
-            runCatching {
-                val decoded = ExportGenerator.json.decodeFromString<PlaygroundAppState>(raw)
-                if (decoded.screens.isNotEmpty()) return decoded
-            }
-        }
-        return buildStarterState(StarterTemplate.MOBILE_CHAT)
+    fun setShell(shell: AppShell) {
+        uiState = uiState.copy(shell = shell)
     }
 
-    private fun persist(next: PlaygroundAppState) {
-        runCatching {
-            prefs.edit().putString(storageKey, ExportGenerator.json.encodeToString(next)).apply()
-        }
+    fun setSpeed(speed: Float) {
+        uiState = uiState.copy(speedMultiplier = speed, replayTick = uiState.replayTick + 1)
     }
 
-    private fun mutateState(transform: (PlaygroundAppState) -> PlaygroundAppState) {
-        _state.update { current ->
-            val next = transform(current)
-            persist(next)
-            next
-        }
+    fun toggleSnapToGrid() {
+        uiState = uiState.copy(snapToGrid = !uiState.snapToGrid)
     }
 
-    fun setShell(shell: ShellDesign) = mutateState { it.copy(shell = shell) }
-
-    fun setSpeed(speed: Float) = mutateState { it.copy(speedFactor = speed) }
-
-    fun setScreenTransition(transition: TransitionId) {
-        _activeTransitionOverride.value = null
-        mutateState { it.copy(screenTransition = transition) }
+    fun toggleDotGrid() {
+        uiState = uiState.copy(showDotGrid = !uiState.showDotGrid)
     }
 
-    fun togglePlayMode() {
-        _playMode.update { !it }
-        _liveSheetTitle.value = null
-        _liveToast.value = null
-        if (_playMode.value) {
-            _selectedUid.value = null
-        }
-    }
-
-    fun replayAnimations() {
-        _replayNonce.update { it + 1 }
-    }
-
-    fun selectBlock(uid: String?) {
-        _selectedUid.value = uid
-    }
-
-    fun selectScreen(index: Int) {
-        _activeTransitionOverride.value = null
-        mutateState { s ->
-            val clamped = index.coerceIn(0, (s.screens.size - 1).coerceAtLeast(0))
-            s.copy(activeScreenIndex = clamped)
-        }
-        _selectedUid.value = null
-    }
-
-    fun addScreen() {
-        val id = "scr_${UUID.randomUUID().toString().take(8)}"
-        mutateState { s ->
-            val nextNum = s.screens.size + 1
-            val newScreen = PlaygroundScreenModel(
-                id = id,
-                name = "Screen $nextNum",
-                blocks = listOf(
-                    PlaygroundBlock(
-                        uid = newUid(),
-                        type = BlockType.TOP_BAR,
-                        label = "Screen $nextNum",
-                        subtitle = "Tap in Play mode to go back",
-                        visualId = LanguageId.MATERIAL_3E,
-                        motionId = LanguageId.APPLE_HIG,
-                        enterTransition = TransitionId.SLIDE_PUSH,
-                        tapAction = TapAction(type = TapActionType.BACK)
-                    )
-                )
-            )
-            s.copy(
-                screens = s.screens + newScreen,
-                activeScreenIndex = s.screens.size
-            )
-        }
-        _selectedUid.value = null
-    }
-
-    fun renameActiveScreen(name: String) = mutateState { s ->
-        s.copy(
-            screens = s.screens.mapIndexed { idx, scr ->
-                if (idx == s.activeScreenIndex) scr.copy(name = name) else scr
-            }
+    fun setPlayMode(enabled: Boolean) {
+        uiState = uiState.copy(
+            isPlayMode = enabled,
+            selectedNodeId = if (enabled) null else uiState.selectedNodeId,
+            activeGuides = emptyList(),
+            draggingNodeId = null,
+            replayTick = uiState.replayTick + 1
         )
     }
 
-    fun deleteScreen(index: Int) = mutateState { s ->
-        if (s.screens.size <= 1) return@mutateState s
-        val remaining = s.screens.filterIndexed { i, _ -> i != index }
-        s.copy(
+    fun triggerReplay() {
+        uiState = uiState.copy(replayTick = uiState.replayTick + 1)
+    }
+
+    fun selectScreen(screenId: String) {
+        if (uiState.screens.none { it.id == screenId }) return
+        uiState = uiState.copy(
+            activeScreenId = screenId,
+            selectedNodeId = null,
+            activeGuides = emptyList(),
+            replayTick = uiState.replayTick + 1
+        )
+    }
+
+    fun selectNode(nodeId: String?) {
+        uiState = uiState.copy(selectedNodeId = nodeId)
+    }
+
+    fun addScreen(name: String) {
+        val id = "scr_${uid()}"
+        val newScreen = PlaygroundScreenModel(
+            id = id,
+            name = name.ifBlank { "Screen ${uiState.screens.size + 1}" },
+            screenTransition = ScreenTransitionType.SLIDE_HORIZONTAL,
+            nodes = listOf(
+                CanvasNode(
+                    id = "n_${uid()}",
+                    type = ElementType.HEADER_BAR,
+                    title = name.ifBlank { "New Screen" },
+                    subtitle = "Tap to return",
+                    xDp = 16f,
+                    yDp = 16f,
+                    widthDp = 344f,
+                    heightDp = 64f,
+                    zIndex = 1,
+                    tapAction = TapActionType.NAVIGATE_SCREEN,
+                    targetScreenId = uiState.screens.firstOrNull()?.id
+                )
+            )
+        )
+        uiState = uiState.copy(
+            screens = uiState.screens + newScreen,
+            activeScreenId = id,
+            selectedNodeId = newScreen.nodes.first().id,
+            replayTick = uiState.replayTick + 1
+        )
+    }
+
+    fun deleteScreen(screenId: String) {
+        if (uiState.screens.size <= 1) return
+        val remaining = uiState.screens.filterNot { it.id == screenId }
+        val nextActive = if (uiState.activeScreenId == screenId) remaining.first().id else uiState.activeScreenId
+        uiState = uiState.copy(
             screens = remaining,
-            activeScreenIndex = s.activeScreenIndex.coerceAtMost(remaining.lastIndex)
+            activeScreenId = nextActive,
+            selectedNodeId = null
         )
     }
 
-    fun loadStarter(template: StarterTemplate) {
-        val currentShell = _state.value.shell
-        val next = buildStarterState(template).copy(shell = currentShell)
-        _state.value = next
-        persist(next)
-        _navHistory.value = emptyList()
-        _liveToast.value = null
-        _liveSheetTitle.value = null
-        _selectedUid.value = null
-        _replayNonce.update { it + 1 }
+    fun updateScreenTransition(screenId: String, transition: ScreenTransitionType) {
+        uiState = uiState.copy(
+            screens = uiState.screens.map {
+                if (it.id == screenId) it.copy(screenTransition = transition) else it
+            }
+        )
     }
 
-    fun addBlock(type: BlockType, visual: LanguageId = LanguageId.MATERIAL_3E) {
-        val created = PlaygroundBlock(
-            uid = newUid(),
+    fun addNode(type: ElementType) {
+        val currentNodes = uiState.activeScreen.nodes
+        val nextZ = (currentNodes.maxOfOrNull { it.zIndex } ?: 0) + 1
+        val lang = if (uiState.shell == AppShell.M3E) LanguageId.MATERIAL_3E else LanguageId.APPLE_HIG
+        val tokens = DesignLanguages.get(lang)
+        val staggerOffset = (currentNodes.size % 5) * 16f
+        val startX = ((uiState.canvasWidthDp - type.defaultW) / 2f).coerceAtLeast(16f)
+        val startY = (140f + staggerOffset).coerceAtMost((uiState.canvasHeightDp - type.defaultH - 16f).coerceAtLeast(16f))
+
+        val node = CanvasNode(
+            id = "n_${uid()}",
             type = type,
-            label = type.defaultTitle,
-            subtitle = type.defaultSubtitle,
-            visualId = visual,
-            motionId = if (visual == LanguageId.MATERIAL_3E) LanguageId.APPLE_HIG else null,
-            enterTransition = TransitionId.FADE_SCALE
+            title = when (type) {
+                ElementType.HEADER_BAR -> "Studio Header"
+                ElementType.TAB_BAR -> "Home · Search · Profile"
+                ElementType.HERO_CARD -> "Featured Motion"
+                ElementType.FEATURE_CARD -> "Interactive Card"
+                ElementType.METRIC_TILE -> "120 Hz"
+                ElementType.MODAL_SHEET -> "Quick Actions"
+                ElementType.ACTION_BUTTON -> "Continue"
+                ElementType.FLOATING_FAB -> "+"
+                ElementType.TOGGLE_ROW -> "Haptic Springs"
+                ElementType.PILL_CHIP -> "Active"
+                ElementType.CHAT_BUBBLE -> "Smooth 120Hz spring!"
+                ElementType.MEDIA_PLAYER -> "Midnight City"
+            },
+            subtitle = when (type) {
+                ElementType.HEADER_BAR -> "Tap to navigate"
+                ElementType.HERO_CARD -> "Drag anywhere on canvas"
+                ElementType.FEATURE_CARD -> "Tap to inspect or animate"
+                ElementType.METRIC_TILE -> "Frame budget"
+                ElementType.MODAL_SHEET -> "Swipe or tap to dismiss"
+                ElementType.TOGGLE_ROW -> "Interruptible physics"
+                ElementType.CHAT_BUBBLE -> "11:24 AM · Read"
+                ElementType.MEDIA_PLAYER -> "M83 · Hurry Up"
+                else -> ""
+            },
+            languageId = lang,
+            xDp = startX,
+            yDp = startY,
+            widthDp = type.defaultW,
+            heightDp = type.defaultH,
+            zIndex = nextZ,
+            enterTransition = TransitionPreset.SPRING_SLIDE_UP,
+            spring = SpringConfig(
+                stiffness = tokens.defaultStiffness,
+                dampingRatio = tokens.defaultDampingRatio,
+                delayMs = (currentNodes.size * 45).coerceAtMost(360)
+            )
         )
-        updateActiveBlocks { it + created }
-        _selectedUid.value = created.uid
-        _playMode.value = false
+        mutateActiveNodes { it + node }
+        uiState = uiState.copy(selectedNodeId = node.id)
     }
 
-    fun updateBlock(uid: String, transform: (PlaygroundBlock) -> PlaygroundBlock) {
-        updateActiveBlocks { list ->
-            list.map { if (it.uid == uid) transform(it) else it }
-        }
-    }
-
-    fun moveBlock(fromIndex: Int, toIndex: Int) {
-        updateActiveBlocks { list ->
-            if (fromIndex !in list.indices || toIndex !in list.indices || fromIndex == toIndex) {
-                return@updateActiveBlocks list
-            }
-            val mutable = list.toMutableList()
-            val item = mutable.removeAt(fromIndex)
-            mutable.add(toIndex, item)
-            mutable
-        }
-    }
-
-    fun duplicateBlock(uid: String) {
-        updateActiveBlocks { list ->
-            val idx = list.indexOfFirst { it.uid == uid }
-            if (idx == -1) return@updateActiveBlocks list
-            val copy = list[idx].copy(uid = newUid())
-            list.toMutableList().apply { add(idx + 1, copy) }
-        }
-    }
-
-    fun removeBlock(uid: String) {
-        updateActiveBlocks { list -> list.filterNot { it.uid == uid } }
-        if (_selectedUid.value == uid) _selectedUid.value = null
-    }
-
-    fun executeTapAction(block: PlaygroundBlock) {
-        val act = block.tapAction ?: return
-        val s = _state.value
-        val activeScreen = s.screens.getOrNull(s.activeScreenIndex) ?: return
-        when (act.type) {
-            TapActionType.NAVIGATE -> {
-                val targetIdx = s.screens.indexOfFirst { it.id == act.targetScreenId }
-                if (targetIdx != -1 && targetIdx != s.activeScreenIndex) {
-                    _activeTransitionOverride.value = act.transitionOverride
-                    _navHistory.update { it + activeScreen.id }
-                    mutateState { it.copy(activeScreenIndex = targetIdx) }
-                }
-            }
-            TapActionType.BACK -> navigateBack(act.transitionOverride)
-            TapActionType.TOAST -> {
-                _liveToast.value = act.toastMessage?.takeIf { it.isNotBlank() } ?: block.label
-            }
-            TapActionType.SHEET -> {
-                _liveSheetTitle.value = act.sheetTitle?.takeIf { it.isNotBlank() } ?: block.label
-            }
-            TapActionType.NONE -> Unit
-        }
-    }
-
-    fun navigateBack(override: TransitionId? = null) {
-        _activeTransitionOverride.value = override
-        val history = _navHistory.value
-        val s = _state.value
-        if (history.isNotEmpty()) {
-            val prevId = history.last()
-            _navHistory.value = history.dropLast(1)
-            val prevIdx = s.screens.indexOfFirst { it.id == prevId }
-            if (prevIdx != -1) {
-                mutateState { it.copy(activeScreenIndex = prevIdx) }
-                return
+    fun moveNode(nodeId: String, deltaXdp: Float, deltaYdp: Float) {
+        val nodes = uiState.activeScreen.nodes
+        val target = nodes.firstOrNull { it.id == nodeId } ?: return
+        val siblings = nodes.filterNot { it.id == nodeId }
+        val snap = CanvasSnapEngine.snapPosition(
+            rawX = target.xDp + deltaXdp,
+            rawY = target.yDp + deltaYdp,
+            nodeWidth = target.widthDp,
+            nodeHeight = target.heightDp,
+            canvasWidth = uiState.canvasWidthDp,
+            canvasHeight = uiState.canvasHeightDp,
+            siblings = siblings,
+            snapToGrid = uiState.snapToGrid
+        )
+        mutateActiveNodes { list ->
+            list.map {
+                if (it.id == nodeId) it.copy(xDp = snap.snappedX, yDp = snap.snappedY) else it
             }
         }
-        if (s.activeScreenIndex > 0) {
-            mutateState { it.copy(activeScreenIndex = 0) }
+        uiState = uiState.copy(activeGuides = snap.guides, draggingNodeId = nodeId)
+    }
+
+    fun finishDrag() {
+        uiState = uiState.copy(activeGuides = emptyList(), draggingNodeId = null)
+    }
+
+    fun resizeNode(nodeId: String, deltaWdp: Float, deltaHdp: Float) {
+        val target = uiState.activeScreen.nodes.firstOrNull { it.id == nodeId } ?: return
+        val (newW, newH) = CanvasSnapEngine.clampSize(
+            rawW = target.widthDp + deltaWdp,
+            rawH = target.heightDp + deltaHdp,
+            nodeX = target.xDp,
+            nodeY = target.yDp,
+            canvasWidth = uiState.canvasWidthDp,
+            canvasHeight = uiState.canvasHeightDp,
+            snapToGrid = uiState.snapToGrid
+        )
+        mutateActiveNodes { list ->
+            list.map {
+                if (it.id == nodeId) it.copy(widthDp = newW, heightDp = newH) else it
+            }
         }
     }
 
-    fun dismissToast() {
-        _liveToast.value = null
+    fun bringToFront(nodeId: String) {
+        val maxZ = uiState.activeScreen.nodes.maxOfOrNull { it.zIndex } ?: 0
+        mutateActiveNodes { list ->
+            list.map { if (it.id == nodeId) it.copy(zIndex = maxZ + 1) else it }
+        }
     }
 
-    fun dismissSheet() {
-        _liveSheetTitle.value = null
+    fun duplicateNode(nodeId: String) {
+        val target = uiState.activeScreen.nodes.firstOrNull { it.id == nodeId } ?: return
+        val maxZ = uiState.activeScreen.nodes.maxOfOrNull { it.zIndex } ?: 0
+        val copy = target.copy(
+            id = "n_${uid()}",
+            xDp = (target.xDp + 16f).coerceAtMost((uiState.canvasWidthDp - target.widthDp).coerceAtLeast(0f)),
+            yDp = (target.yDp + 24f).coerceAtMost((uiState.canvasHeightDp - target.heightDp).coerceAtLeast(0f)),
+            zIndex = maxZ + 1
+        )
+        mutateActiveNodes { it + copy }
+        uiState = uiState.copy(selectedNodeId = copy.id)
     }
 
-    fun showToast(message: String) {
-        _liveToast.value = message
+    fun deleteNode(nodeId: String) {
+        mutateActiveNodes { it.filterNot { n -> n.id == nodeId } }
+        if (uiState.selectedNodeId == nodeId) {
+            uiState = uiState.copy(selectedNodeId = null)
+        }
     }
 
-    fun importJson(rawJson: String): Boolean {
-        return runCatching {
-            val parsed = ExportGenerator.json.decodeFromString<PlaygroundAppState>(rawJson)
-            if (parsed.screens.isEmpty()) return false
-            _state.value = parsed
-            persist(parsed)
-            _selectedUid.value = null
-            _navHistory.value = emptyList()
-            _replayNonce.update { it + 1 }
-            true
-        }.getOrDefault(false)
+    fun updateNode(nodeId: String, transform: (CanvasNode) -> CanvasNode) {
+        mutateActiveNodes { list -> list.map { if (it.id == nodeId) transform(it) else it } }
     }
 
-    private fun updateActiveBlocks(transform: (List<PlaygroundBlock>) -> List<PlaygroundBlock>) {
-        mutateState { s ->
-            s.copy(
-                screens = s.screens.mapIndexed { idx, scr ->
-                    if (idx == s.activeScreenIndex) scr.copy(blocks = transform(scr.blocks)) else scr
-                }
+    fun applyLanguageToNode(nodeId: String, languageId: LanguageId) {
+        val tokens = DesignLanguages.get(languageId)
+        updateNode(nodeId) {
+            it.copy(
+                languageId = languageId,
+                cornerRadiusOverrideDp = null,
+                spring = it.spring.copy(
+                    stiffness = tokens.defaultStiffness,
+                    dampingRatio = tokens.defaultDampingRatio
+                )
             )
         }
     }
 
-    companion object {
-        private fun newUid(): String = "blk_${UUID.randomUUID().toString().take(8)}"
-
-        fun buildStarterState(template: StarterTemplate): PlaygroundAppState {
-            return when (template) {
-                StarterTemplate.MOBILE_CHAT -> PlaygroundAppState(
-                    screenTransition = TransitionId.SLIDE_PUSH,
-                    screens = listOf(
-                        PlaygroundScreenModel(
-                            id = "scr_inbox",
-                            name = "Inbox",
-                            blocks = listOf(
-                                PlaygroundBlock(
-                                    uid = "chat_1",
-                                    type = BlockType.TOP_BAR,
-                                    label = "TeleFluid",
-                                    subtitle = "M3E Surface · Apple Spring",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.APPLE_HIG,
-                                    enterTransition = TransitionId.FADE_SCALE
-                                ),
-                                PlaygroundBlock(
-                                    uid = "chat_2",
-                                    type = BlockType.SEARCH_BAR,
-                                    label = "Search chats & media…",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.APPLE_HIG,
-                                    enterTransition = TransitionId.FADE_SCALE,
-                                    delayMs = 40
-                                ),
-                                PlaygroundBlock(
-                                    uid = "chat_3",
-                                    type = BlockType.SEGMENTED_TABS,
-                                    label = "All / Unread / Channels",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.APPLE_HIG,
-                                    enterTransition = TransitionId.SLIDE_PUSH,
-                                    delayMs = 80
-                                ),
-                                PlaygroundBlock(
-                                    uid = "chat_4",
-                                    type = BlockType.SWIPE_ROW,
-                                    label = "Design Engineering",
-                                    subtitle = "Drag right to archive",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.APPLE_HIG,
-                                    enterTransition = TransitionId.STAGGER_CASCADE,
-                                    delayMs = 110
-                                ),
-                                PlaygroundBlock(
-                                    uid = "chat_5",
-                                    type = BlockType.HERO_CARD,
-                                    label = "Alex · Release v2.4",
-                                    subtitle = "Tap in Play mode -> Chat Thread",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.MATERIAL_3E,
-                                    enterTransition = TransitionId.CONTAINER_MORPH,
-                                    delayMs = 140,
-                                    tapAction = TapAction(
-                                        type = TapActionType.NAVIGATE,
-                                        targetScreenId = "scr_thread",
-                                        transitionOverride = TransitionId.SLIDE_PUSH
-                                    )
-                                ),
-                                PlaygroundBlock(
-                                    uid = "chat_6",
-                                    type = BlockType.FAB,
-                                    label = "New Chat",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.MATERIAL_3E,
-                                    enterTransition = TransitionId.SHEET_RISE,
-                                    delayMs = 180,
-                                    tapAction = TapAction(
-                                        type = TapActionType.SHEET,
-                                        sheetTitle = "Start New Conversation"
-                                    )
-                                )
-                            )
-                        ),
-                        PlaygroundScreenModel(
-                            id = "scr_thread",
-                            name = "Chat Thread",
-                            blocks = listOf(
-                                PlaygroundBlock(
-                                    uid = "thr_1",
-                                    type = BlockType.TOP_BAR,
-                                    label = "← Chat Thread · Alex",
-                                    subtitle = "Tap to return to Inbox",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.APPLE_HIG,
-                                    enterTransition = TransitionId.SLIDE_PUSH,
-                                    tapAction = TapAction(
-                                        type = TapActionType.BACK,
-                                        transitionOverride = TransitionId.SLIDE_PUSH
-                                    )
-                                ),
-                                PlaygroundBlock(
-                                    uid = "thr_2",
-                                    type = BlockType.TOGGLE_ROW,
-                                    label = "120Hz Spring Bubbles",
-                                    subtitle = "Velocity-preserving scroll",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.APPLE_HIG,
-                                    enterTransition = TransitionId.FADE_SCALE,
-                                    delayMs = 50
-                                ),
-                                PlaygroundBlock(
-                                    uid = "thr_3",
-                                    type = BlockType.BOTTOM_SHEET,
-                                    label = "Attachment Sheet",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.APPLE_HIG,
-                                    enterTransition = TransitionId.SHEET_RISE,
-                                    delayMs = 90,
-                                    layoutWidth = LayoutWidth.HALF,
-                                    tapAction = TapAction(
-                                        type = TapActionType.SHEET,
-                                        sheetTitle = "Share Photo or File"
-                                    )
-                                ),
-                                PlaygroundBlock(
-                                    uid = "thr_4",
-                                    type = BlockType.TOAST,
-                                    label = "Send Ping",
-                                    visualId = LanguageId.MATERIAL_3E,
-                                    motionId = LanguageId.APPLE_HIG,
-                                    enterTransition = TransitionId.FADE_SCALE,
-                                    delayMs = 120,
-                                    layoutWidth = LayoutWidth.HALF,
-                                    tapAction = TapAction(
-                                        type = TapActionType.TOAST,
-                                        toastMessage = "Delivered with 120Hz spring!"
-                                    )
-                                )
-                            )
-                        )
-                    )
-                )
-
-                StarterTemplate.DESKTOP_SETTINGS -> PlaygroundAppState(
-                    screenTransition = TransitionId.FADE_SCALE,
-                    screens = listOf(
-                        PlaygroundScreenModel(
-                            id = "scr_prefs",
-                            name = "Preferences",
-                            blocks = listOf(
-                                PlaygroundBlock(
-                                    uid = "gn_1",
-                                    type = BlockType.TOP_BAR,
-                                    label = "System Preferences",
-                                    subtitle = "GNOME GTK4 / Libadwaita",
-                                    visualId = LanguageId.GNOME_GTK,
-                                    enterTransition = TransitionId.FADE_SCALE
-                                ),
-                                PlaygroundBlock(
-                                    uid = "gn_2",
-                                    type = BlockType.TOGGLE_ROW,
-                                    label = "Zero-Bounce Popovers",
-                                    subtitle = "Critically damped spring",
-                                    visualId = LanguageId.GNOME_GTK,
-                                    enterTransition = TransitionId.FADE_SCALE
-                                ),
-                                PlaygroundBlock(
-                                    uid = "gn_3",
-                                    type = BlockType.BUTTON_GROUP,
-                                    label = "Keyboard Shortcuts",
-                                    visualId = LanguageId.GNOME_GTK,
-                                    enterTransition = TransitionId.SLIDE_PUSH,
-                                    tapAction = TapAction(
-                                        type = TapActionType.NAVIGATE,
-                                        targetScreenId = "scr_keys",
-                                        transitionOverride = TransitionId.SLIDE_PUSH
-                                    )
-                                )
-                            )
-                        ),
-                        PlaygroundScreenModel(
-                            id = "scr_keys",
-                            name = "Shortcuts",
-                            blocks = listOf(
-                                PlaygroundBlock(
-                                    uid = "gnk_1",
-                                    type = BlockType.TOP_BAR,
-                                    label = "← Keyboard Shortcuts",
-                                    subtitle = "Tap to return",
-                                    visualId = LanguageId.GNOME_GTK,
-                                    enterTransition = TransitionId.SLIDE_PUSH,
-                                    tapAction = TapAction(type = TapActionType.BACK)
-                                ),
-                                PlaygroundBlock(
-                                    uid = "gnk_2",
-                                    type = BlockType.ACCORDION,
-                                    label = "Window Management",
-                                    subtitle = "Super + Arrow snaps",
-                                    visualId = LanguageId.GNOME_GTK,
-                                    enterTransition = TransitionId.FADE_SCALE
-                                )
-                            )
-                        )
-                    )
-                )
-
-                StarterTemplate.BLANK -> PlaygroundAppState(
-                    screens = listOf(
-                        PlaygroundScreenModel(id = "scr_1", name = "Screen 1", blocks = emptyList())
-                    )
-                )
+    fun handlePlayTap(node: CanvasNode) {
+        when (node.tapAction) {
+            TapActionType.NAVIGATE_SCREEN -> {
+                val target = node.targetScreenId
+                if (target != null && uiState.screens.any { it.id == target }) {
+                    selectScreen(target)
+                }
             }
+            TapActionType.TOGGLE_STATE -> {
+                updateNode(node.id) { it.copy(isToggled = !it.isToggled) }
+            }
+            TapActionType.SPRING_BOUNCE, TapActionType.NONE -> Unit
         }
+    }
+
+    fun loadTemplate(template: StarterTemplate) {
+        uiState = buildInitialState(template).copy(
+            shell = uiState.shell,
+            snapToGrid = uiState.snapToGrid,
+            showDotGrid = uiState.showDotGrid
+        )
+    }
+
+    fun exportSnapshot(): PlaygroundSnapshot = PlaygroundSnapshot(
+        shell = uiState.shell,
+        activeScreenId = uiState.activeScreenId,
+        speedMultiplier = uiState.speedMultiplier,
+        canvasWidthDp = uiState.canvasWidthDp,
+        canvasHeightDp = uiState.canvasHeightDp,
+        screens = uiState.screens
+    )
+
+    private fun mutateActiveNodes(transform: (List<CanvasNode>) -> List<CanvasNode>) {
+        val activeId = uiState.activeScreenId
+        uiState = uiState.copy(
+            screens = uiState.screens.map { screen ->
+                if (screen.id == activeId) screen.copy(nodes = transform(screen.nodes)) else screen
+            }
+        )
+    }
+
+    private fun buildInitialState(template: StarterTemplate): PlaygroundUiState {
+        val screens = when (template) {
+            StarterTemplate.MOBILE_CHAT -> listOf(
+                PlaygroundScreenModel(
+                    id = "inbox",
+                    name = "Inbox",
+                    screenTransition = ScreenTransitionType.SLIDE_HORIZONTAL,
+                    nodes = listOf(
+                        CanvasNode(
+                            id = "c1", type = ElementType.HEADER_BAR, title = "Messages",
+                            subtitle = "3 unread · 120Hz", languageId = LanguageId.MATERIAL_3E,
+                            xDp = 16f, yDp = 16f, widthDp = 344f, heightDp = 64f, zIndex = 1,
+                            enterTransition = TransitionPreset.FADE_THROUGH,
+                            spring = SpringConfig(380f, 0.86f, 1f, 0)
+                        ),
+                        CanvasNode(
+                            id = "c2", type = ElementType.PILL_CHIP, title = "All Chats",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 16f, yDp = 92f, widthDp = 104f, heightDp = 36f, zIndex = 2,
+                            isToggled = true, tapAction = TapActionType.TOGGLE_STATE,
+                            spring = SpringConfig(420f, 0.78f, 1f, 40)
+                        ),
+                        CanvasNode(
+                            id = "c3", type = ElementType.PILL_CHIP, title = "Unread",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 128f, yDp = 92f, widthDp = 96f, heightDp = 36f, zIndex = 2,
+                            tapAction = TapActionType.TOGGLE_STATE,
+                            spring = SpringConfig(420f, 0.78f, 1f, 80)
+                        ),
+                        CanvasNode(
+                            id = "c4", type = ElementType.FEATURE_CARD, title = "Alex Rivera",
+                            subtitle = "Ship the freeform canvas build?",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 16f, yDp = 144f, widthDp = 344f, heightDp = 88f, zIndex = 3,
+                            enterTransition = TransitionPreset.SPRING_SLIDE_UP,
+                            tapAction = TapActionType.NAVIGATE_SCREEN, targetScreenId = "thread",
+                            spring = SpringConfig(380f, 0.74f, 1f, 100)
+                        ),
+                        CanvasNode(
+                            id = "c5", type = ElementType.FEATURE_CARD, title = "Design Systems",
+                            subtitle = "M3E + Apple HIG tokens verified",
+                            languageId = LanguageId.APPLE_HIG,
+                            xDp = 16f, yDp = 244f, widthDp = 344f, heightDp = 88f, zIndex = 3,
+                            enterTransition = TransitionPreset.SPRING_SLIDE_UP,
+                            tapAction = TapActionType.NAVIGATE_SCREEN, targetScreenId = "thread",
+                            spring = SpringConfig(460f, 0.82f, 1f, 150)
+                        ),
+                        CanvasNode(
+                            id = "c6", type = ElementType.FLOATING_FAB, title = "+",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 296f, yDp = 560f, widthDp = 64f, heightDp = 64f, zIndex = 10,
+                            enterTransition = TransitionPreset.ELASTIC_POP,
+                            tapAction = TapActionType.NAVIGATE_SCREEN, targetScreenId = "thread",
+                            spring = SpringConfig(360f, 0.65f, 1f, 220)
+                        ),
+                        CanvasNode(
+                            id = "c7", type = ElementType.TAB_BAR, title = "Chats · Calls · Settings",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 16f, yDp = 640f, widthDp = 344f, heightDp = 64f, zIndex = 9,
+                            enterTransition = TransitionPreset.SPRING_SLIDE_UP,
+                            spring = SpringConfig(420f, 0.88f, 1f, 180)
+                        )
+                    )
+                ),
+                PlaygroundScreenModel(
+                    id = "thread",
+                    name = "Chat Thread",
+                    screenTransition = ScreenTransitionType.SHARED_AXIS,
+                    nodes = listOf(
+                        CanvasNode(
+                            id = "t1", type = ElementType.HEADER_BAR, title = "← Alex Rivera",
+                            subtitle = "Tap header to return to Inbox",
+                            languageId = LanguageId.APPLE_HIG,
+                            xDp = 16f, yDp = 16f, widthDp = 344f, heightDp = 64f, zIndex = 1,
+                            tapAction = TapActionType.NAVIGATE_SCREEN, targetScreenId = "inbox"
+                        ),
+                        CanvasNode(
+                            id = "t2", type = ElementType.CHAT_BUBBLE, title = "Freeform canvas feels so much better!",
+                            subtitle = "Alex · 11:18 AM",
+                            languageId = LanguageId.APPLE_HIG,
+                            xDp = 16f, yDp = 104f, widthDp = 264f, heightDp = 76f, zIndex = 2,
+                            enterTransition = TransitionPreset.SPRING_SLIDE_UP,
+                            spring = SpringConfig(460f, 0.78f, 1f, 80)
+                        ),
+                        CanvasNode(
+                            id = "t3", type = ElementType.CHAT_BUBBLE, title = "Drag, resize, snap guides & Play mode.",
+                            subtitle = "You · 11:19 AM",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 96f, yDp = 196f, widthDp = 264f, heightDp = 76f, zIndex = 3,
+                            isToggled = true,
+                            enterTransition = TransitionPreset.ELASTIC_POP,
+                            spring = SpringConfig(400f, 0.70f, 1f, 160)
+                        ),
+                        CanvasNode(
+                            id = "t4", type = ElementType.TOGGLE_ROW, title = "Velocity-Preserving Scroll",
+                            subtitle = "Interruptible 120Hz springs",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 16f, yDp = 300f, widthDp = 344f, heightDp = 72f, zIndex = 4,
+                            isToggled = true, tapAction = TapActionType.TOGGLE_STATE,
+                            spring = SpringConfig(380f, 0.76f, 1f, 220)
+                        ),
+                        CanvasNode(
+                            id = "t5", type = ElementType.ACTION_BUTTON, title = "Back to Inbox",
+                            languageId = LanguageId.APPLE_HIG,
+                            xDp = 16f, yDp = 628f, widthDp = 164f, heightDp = 52f, zIndex = 5,
+                            tapAction = TapActionType.NAVIGATE_SCREEN, targetScreenId = "inbox"
+                        ),
+                        CanvasNode(
+                            id = "t6", type = ElementType.ACTION_BUTTON, title = "Send Ping",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 196f, yDp = 628f, widthDp = 164f, heightDp = 52f, zIndex = 5,
+                            isToggled = true, tapAction = TapActionType.SPRING_BOUNCE
+                        )
+                    )
+                )
+            )
+
+            StarterTemplate.MUSIC_PLAYER -> listOf(
+                PlaygroundScreenModel(
+                    id = "player",
+                    name = "Now Playing",
+                    screenTransition = ScreenTransitionType.MORPH_ZOOM,
+                    nodes = listOf(
+                        CanvasNode(
+                            id = "m1", type = ElementType.HEADER_BAR, title = "Now Playing",
+                            subtitle = "Lossless Spatial Audio", languageId = LanguageId.APPLE_HIG,
+                            xDp = 16f, yDp = 16f, widthDp = 344f, heightDp = 64f, zIndex = 1
+                        ),
+                        CanvasNode(
+                            id = "m2", type = ElementType.HERO_CARD, title = "Midnight City",
+                            subtitle = "M83 · Hurry Up, We're Dreaming", languageId = LanguageId.APPLE_HIG,
+                            xDp = 16f, yDp = 96f, widthDp = 344f, heightDp = 220f, zIndex = 2,
+                            enterTransition = TransitionPreset.MORPH_EXPAND,
+                            spring = SpringConfig(340f, 0.80f, 1f, 60)
+                        ),
+                        CanvasNode(
+                            id = "m3", type = ElementType.MEDIA_PLAYER, title = "02:14 / 04:03",
+                            subtitle = "Tap play/pause spring", languageId = LanguageId.APPLE_HIG,
+                            xDp = 16f, yDp = 336f, widthDp = 344f, heightDp = 80f, zIndex = 3,
+                            isToggled = true, tapAction = TapActionType.TOGGLE_STATE,
+                            spring = SpringConfig(440f, 0.82f, 1f, 120)
+                        ),
+                        CanvasNode(
+                            id = "m4", type = ElementType.METRIC_TILE, title = "96 kHz",
+                            subtitle = "Hi-Res ALAC", languageId = LanguageId.NOTHING_OS,
+                            xDp = 16f, yDp = 432f, widthDp = 164f, heightDp = 104f, zIndex = 4,
+                            spring = SpringConfig(500f, 0.86f, 1f, 180)
+                        ),
+                        CanvasNode(
+                            id = "m5", type = ElementType.METRIC_TILE, title = "120 fps",
+                            subtitle = "Fluid Lyrics", languageId = LanguageId.TEENAGE_ENG,
+                            xDp = 196f, yDp = 432f, widthDp = 164f, heightDp = 104f, zIndex = 4,
+                            spring = SpringConfig(720f, 0.90f, 1f, 220)
+                        )
+                    )
+                )
+            )
+
+            StarterTemplate.FINTECH_CARD -> listOf(
+                PlaygroundScreenModel(
+                    id = "wallet",
+                    name = "Wallet",
+                    screenTransition = ScreenTransitionType.FADE_THROUGH,
+                    nodes = listOf(
+                        CanvasNode(
+                            id = "f1", type = ElementType.HERO_CARD, title = "$24,890.50",
+                            subtitle = "Total Balance · +4.2% this month",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 16f, yDp = 24f, widthDp = 344f, heightDp = 152f, zIndex = 1
+                        ),
+                        CanvasNode(
+                            id = "f2", type = ElementType.METRIC_TILE, title = "$1,420",
+                            subtitle = "Spent Today", languageId = LanguageId.IBM_CARBON,
+                            xDp = 16f, yDp = 192f, widthDp = 164f, heightDp = 108f, zIndex = 2,
+                            spring = SpringConfig(580f, 0.96f, 1f, 80)
+                        ),
+                        CanvasNode(
+                            id = "f3", type = ElementType.METRIC_TILE, title = "4.85%",
+                            subtitle = "Savings APY", languageId = LanguageId.NEOBRUTALISM,
+                            xDp = 196f, yDp = 192f, widthDp = 164f, heightDp = 108f, zIndex = 2,
+                            spring = SpringConfig(820f, 0.85f, 1f, 140)
+                        ),
+                        CanvasNode(
+                            id = "f4", type = ElementType.ACTION_BUTTON, title = "Send Money",
+                            languageId = LanguageId.MATERIAL_3E,
+                            xDp = 16f, yDp = 320f, widthDp = 164f, heightDp = 52f, zIndex = 3,
+                            isToggled = true
+                        ),
+                        CanvasNode(
+                            id = "f5", type = ElementType.ACTION_BUTTON, title = "Request",
+                            languageId = LanguageId.APPLE_HIG,
+                            xDp = 196f, yDp = 320f, widthDp = 164f, heightDp = 52f, zIndex = 3
+                        ),
+                        CanvasNode(
+                            id = "f6", type = ElementType.MODAL_SHEET, title = "Recent Activity",
+                            subtitle = "Apple Store · -$199.00", languageId = LanguageId.FLUENT,
+                            xDp = 16f, yDp = 396f, widthDp = 344f, heightDp = 136f, zIndex = 4,
+                            spring = SpringConfig(440f, 0.88f, 1f, 200)
+                        )
+                    )
+                )
+            )
+
+            StarterTemplate.BLANK_CANVAS -> listOf(
+                PlaygroundScreenModel(
+                    id = "blank",
+                    name = "Canvas 1",
+                    screenTransition = ScreenTransitionType.SLIDE_HORIZONTAL,
+                    nodes = emptyList()
+                )
+            )
+        }
+
+        return PlaygroundUiState(
+            shell = AppShell.M3E,
+            screens = screens,
+            activeScreenId = screens.first().id,
+            selectedNodeId = null,
+            activeTemplate = template
+        )
     }
 }

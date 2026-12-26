@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -28,30 +27,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.motionui.playground.engine.SpringMath
-import com.motionui.playground.model.CustomSpringOverride
-import com.motionui.playground.ui.theme.LocalShellTokens
+import com.motionui.playground.model.SpringConfig
+import com.motionui.playground.ui.theme.LocalStudioChrome
 import kotlin.math.abs
 
 @Composable
 fun LivePhysicsTuner(
-    stiffness: Float,
-    dampingRatio: Float,
-    mass: Float,
-    isCustom: Boolean,
-    onTune: (CustomSpringOverride) -> Unit,
-    onReset: () -> Unit,
+    spring: SpringConfig,
+    onChange: (SpringConfig) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shell = LocalShellTokens.current
-    val (samples, metrics) = remember(stiffness, dampingRatio, mass) {
-        SpringMath.sampleCurve(stiffness, dampingRatio, mass)
+    val chrome = LocalStudioChrome.current
+    val (samples, metrics) = remember(spring.stiffness, spring.dampingRatio, spring.mass) {
+        SpringMath.sampleCurve(spring.stiffness, spring.dampingRatio, spring.mass)
     }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(shell.surfaceLowest, RoundedCornerShape(16.dp))
-            .padding(12.dp),
+            .background(chrome.floatingChromeElevated, RoundedCornerShape(18.dp))
+            .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
@@ -59,33 +54,25 @@ fun LivePhysicsTuner(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(
-                    text = "LIVE SPRING PHYSICS",
-                    color = shell.primary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFamily = FontFamily.Monospace
-                )
-                Text(
-                    text = "${metrics.regime} · ${metrics.settleMs}ms · +${metrics.overshootPct}%",
-                    color = shell.textMuted,
-                    fontSize = 11.sp
-                )
-            }
-            if (isCustom) {
-                TextButton(onClick = onReset) {
-                    Text("Reset", color = shell.primary, fontSize = 12.sp)
-                }
-            }
+            Text(
+                text = "SPRING PHYSICS",
+                color = chrome.accent,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = FontFamily.Monospace
+            )
+            Text(
+                text = "${metrics.regime} · ${metrics.settleMs}ms · +${metrics.overshootPct}%",
+                color = chrome.textSecondary,
+                fontSize = 11.sp
+            )
         }
 
-        // Displacement + Velocity Curve Canvas
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(92.dp)
-                .background(shell.surface, RoundedCornerShape(12.dp))
+                .height(88.dp)
+                .background(chrome.artboardSurface, RoundedCornerShape(12.dp))
                 .padding(8.dp)
         ) {
             val w = size.width
@@ -93,9 +80,8 @@ fun LivePhysicsTuner(
             val targetY = h * 0.28f
             val baseY = h * 0.88f
 
-            // Target 1.0 dashed line
             drawLine(
-                color = shell.outline,
+                color = chrome.hairline,
                 start = Offset(0f, targetY),
                 end = Offset(w, targetY),
                 strokeWidth = 1.5f,
@@ -117,7 +103,7 @@ fun LivePhysicsTuner(
                 style = Stroke(width = 2.5f, cap = StrokeCap.Round)
             )
 
-            // Displacement curve (primary)
+            // Displacement curve
             val posPath = Path()
             samples.forEachIndexed { idx, pt ->
                 val x = (idx.toFloat() / (samples.size - 1)) * w
@@ -126,60 +112,60 @@ fun LivePhysicsTuner(
             }
             drawPath(
                 path = posPath,
-                color = shell.primary,
-                style = Stroke(width = 4.5f, cap = StrokeCap.Round)
+                color = chrome.accent,
+                style = Stroke(width = 4f, cap = StrokeCap.Round)
             )
         }
 
-        PhysicsSliderRow(
+        TunerSlider(
             label = "Stiffness",
-            valueText = "${stiffness.toInt()}",
-            value = stiffness,
+            valueText = "${spring.stiffness.toInt()}",
+            value = spring.stiffness,
             range = 80f..1000f,
-            onChange = { onTune(CustomSpringOverride(it, dampingRatio, mass)) }
+            onValueChange = { onChange(spring.copy(stiffness = it)) }
         )
-        PhysicsSliderRow(
+        TunerSlider(
             label = "Damping Ratio (ζ)",
-            valueText = "%.2f".format(dampingRatio),
-            value = dampingRatio,
+            valueText = "%.2f".format(spring.dampingRatio),
+            value = spring.dampingRatio,
             range = 0.30f..1.25f,
-            onChange = { onTune(CustomSpringOverride(stiffness, it, mass)) }
+            onValueChange = { onChange(spring.copy(dampingRatio = it)) }
         )
-        PhysicsSliderRow(
-            label = "Mass",
-            valueText = "%.2f".format(mass),
-            value = mass,
-            range = 0.5f..2.5f,
-            onChange = { onTune(CustomSpringOverride(stiffness, dampingRatio, it)) }
+        TunerSlider(
+            label = "Stagger Delay",
+            valueText = "${spring.delayMs} ms",
+            value = spring.delayMs.toFloat(),
+            range = 0f..600f,
+            onValueChange = { onChange(spring.copy(delayMs = it.toInt())) }
         )
     }
 }
 
 @Composable
-private fun PhysicsSliderRow(
+fun TunerSlider(
     label: String,
     valueText: String,
     value: Float,
     range: ClosedFloatingPointRange<Float>,
-    onChange: (Float) -> Unit
+    onValueChange: (Float) -> Unit
 ) {
-    val shell = LocalShellTokens.current
+    val chrome = LocalStudioChrome.current
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(label, color = shell.textMuted, fontSize = 11.sp)
-            Text(valueText, color = shell.text, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+            Text(label, color = chrome.textSecondary, fontSize = 12.sp)
+            Text(valueText, color = chrome.textPrimary, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
         }
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onChange,
+            onValueChange = onValueChange,
             valueRange = range,
             colors = SliderDefaults.colors(
-                thumbColor = shell.primary,
-                activeTrackColor = shell.primary,
-                inactiveTrackColor = shell.surfaceHigh
+                thumbColor = chrome.accent,
+                activeTrackColor = chrome.accent,
+                inactiveTrackColor = chrome.chipUnselectedBg
             )
         )
     }

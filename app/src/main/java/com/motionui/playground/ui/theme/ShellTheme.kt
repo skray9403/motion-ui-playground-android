@@ -1,79 +1,103 @@
 package com.motionui.playground.ui.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.motionui.playground.model.ShellDesign
+import com.motionui.playground.model.AppShell
 
-data class ShellTokens(
-    val design: ShellDesign,
-    val bg: Color,
-    val surfaceLowest: Color,
-    val surface: Color,
-    val surfaceHigh: Color,
-    val primary: Color,
-    val onPrimary: Color,
-    val primaryContainer: Color,
-    val onPrimaryContainer: Color,
-    val text: Color,
-    val textMuted: Color,
-    val outline: Color,
-    val divider: Color,
-    val cardRadius: Dp,
-    val controlRadius: Dp,
-    val cardBorderWidth: Dp
+@Immutable
+data class StudioChromeTokens(
+    val shell: AppShell,
+    val canvasBackdrop: Color,
+    val artboardSurface: Color,
+    val dotGridColor: Color,
+    val floatingChromeBg: Color,
+    val floatingChromeElevated: Color,
+    val chipUnselectedBg: Color,
+    val hairline: Color,
+    val hairlineWidth: Dp,
+    val accent: Color,
+    val onAccent: Color,
+    val guideMagenta: Color,
+    val guideCyan: Color,
+    val textPrimary: Color,
+    val textSecondary: Color,
+    val dockRadius: Dp,
+    val pillRadius: Dp,
+    val sheetRadius: Dp
 )
 
-private val M3EShellTokens = ShellTokens(
-    design = ShellDesign.M3E,
-    bg = Color(0xFF111318),
-    surfaceLowest = Color(0xFF0C0E13),
-    surface = Color(0xFF191C22),
-    surfaceHigh = Color(0xFF242832),
-    primary = Color(0xFFA8C7FA),
-    onPrimary = Color(0xFF062E6F),
-    primaryContainer = Color(0xFF004A77),
-    onPrimaryContainer = Color(0xFFC2E7FF),
-    text = Color(0xFFE3E7F0),
-    textMuted = Color(0xFF9AA3B5),
-    outline = Color(0xFF333947),
-    divider = Color(0xFF282D38),
-    cardRadius = 26.dp,
-    controlRadius = 999.dp,
-    cardBorderWidth = 0.dp
+val M3EChromeTokens = StudioChromeTokens(
+    shell = AppShell.M3E,
+    canvasBackdrop = Color(0xFF0C0E13),
+    artboardSurface = Color(0xFF111318),
+    dotGridColor = Color(0xFF282D38),
+    floatingChromeBg = Color(0xFF1B1F27),
+    floatingChromeElevated = Color(0xFF252A35),
+    chipUnselectedBg = Color(0xFF222731),
+    hairline = Color(0xFF2E3442),
+    hairlineWidth = 0.dp, // Solid tonal separation in M3E
+    accent = Color(0xFFA8C7FA),
+    onAccent = Color(0xFF062E6F),
+    guideMagenta = Color(0xFFF28B82),
+    guideCyan = Color(0xFF78D9EC),
+    textPrimary = Color(0xFFE3E7F0),
+    textSecondary = Color(0xFF9AA3B5),
+    dockRadius = 28.dp,
+    pillRadius = 999.dp,
+    sheetRadius = 28.dp
 )
 
-private val AppleShellTokens = ShellTokens(
-    design = ShellDesign.APPLE,
-    bg = Color(0xFF000000),
-    surfaceLowest = Color(0xFF0A0A0C),
-    surface = Color(0xFF1C1C1E),
-    surfaceHigh = Color(0xFF2C2C2E),
-    primary = Color(0xFF0A84FF),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF0A84FF),
-    onPrimaryContainer = Color(0xFFFFFFFF),
-    text = Color(0xFFFFFFFF),
-    textMuted = Color(0xFF98989F),
-    outline = Color(0xFF38383A),
-    divider = Color(0xFF2C2C2E),
-    cardRadius = 14.dp,
-    controlRadius = 10.dp,
-    cardBorderWidth = 0.75.dp
+val AppleHIGChromeTokens = StudioChromeTokens(
+    shell = AppShell.APPLE_HIG,
+    canvasBackdrop = Color(0xFF000000),
+    artboardSurface = Color(0xFF0A0A0C),
+    dotGridColor = Color(0xFF242428),
+    floatingChromeBg = Color(0xEB1C1C1E),
+    floatingChromeElevated = Color(0xFF2C2C2E),
+    chipUnselectedBg = Color(0xFF242426),
+    hairline = Color(0xFF3A3A3C),
+    hairlineWidth = 0.75.dp,
+    accent = Color(0xFF0A84FF),
+    onAccent = Color(0xFFFFFFFF),
+    guideMagenta = Color(0xFFFF375F),
+    guideCyan = Color(0xFF64D2FF),
+    textPrimary = Color(0xFFFFFFFF),
+    textSecondary = Color(0xFF8E8E93),
+    dockRadius = 22.dp,
+    pillRadius = 12.dp,
+    sheetRadius = 20.dp
 )
 
-val LocalShellTokens = staticCompositionLocalOf { M3EShellTokens }
+val LocalStudioChrome = staticCompositionLocalOf { M3EChromeTokens }
 
 @Composable
-fun PlaygroundShellTheme(
-    shell: ShellDesign,
+fun MotionStudioTheme(
+    shell: AppShell,
     content: @Composable () -> Unit
 ) {
-    val tokens = if (shell == ShellDesign.M3E) M3EShellTokens else AppleShellTokens
-    CompositionLocalProvider(LocalShellTokens provides tokens) {
-        content()
+    val tokens = if (shell == AppShell.M3E) M3EChromeTokens else AppleHIGChromeTokens
+    val colorScheme = darkColorScheme(
+        primary = tokens.accent,
+        onPrimary = tokens.onAccent,
+        background = tokens.canvasBackdrop,
+        surface = tokens.artboardSurface,
+        surfaceVariant = tokens.floatingChromeBg,
+        onBackground = tokens.textPrimary,
+        onSurface = tokens.textPrimary,
+        onSurfaceVariant = tokens.textSecondary,
+        outline = tokens.hairline
+    )
+    CompositionLocalProvider(LocalStudioChrome provides tokens) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            content = content
+        )
     }
 }
