@@ -193,6 +193,6 @@ class PlaygroundEngineTest {
         assertEquals(ElementType.SONNER_TOAST, vm.uiState.selectedNode?.type)
 
         vm.applyDriveKitThemeToActiveArtboard(parsed)
-        assertTrue(vm.uiState.activeScreen.nodes.all { it.fillHex == "#18181B" && it.cornerRadiusDp == 12 })
+        assertTrue(vm.uiState.activeScreen.nodes.all { it.fillHex == "#18181B" && it.cornerRadiusOverrideDp == 12f })
     }
 }
