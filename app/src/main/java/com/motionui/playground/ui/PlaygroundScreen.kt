@@ -457,7 +457,7 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
                         }
 
                         // Floating 8px Nudge Pad (bottom-left when toggled)
-                        AnimatedVisibility(
+                        androidx.compose.animation.AnimatedVisibility(
                             visible = showNudgePad,
                             enter = fadeIn() + scaleIn(),
                             exit = fadeOut() + scaleOut(),

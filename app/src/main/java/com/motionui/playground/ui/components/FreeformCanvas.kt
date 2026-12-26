@@ -416,7 +416,8 @@ fun FreeformCanvas(
                     .align(Alignment.TopEnd)
                     .padding(top = 8.dp, end = 12.dp)
                     .clickable {
-                        zoom = 1f
+                        internalZoom = 1f
+                        onZoomChange?.invoke(1f)
                         panX = 0f
                         panY = 0f
                     },
