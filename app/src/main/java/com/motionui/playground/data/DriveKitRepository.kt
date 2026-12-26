@@ -20,7 +20,7 @@ data class DriveSyncReport(
 
 object DriveKitRepository {
     const val DEFAULT_DRIVE_MANIFEST_URL =
-        "https://drive.google.com/uc?export=download&id=1U8nGl1wrrgZUjCl6d_uK2-1l2xfcL95N"
+        "https://drive.google.com/uc?export=download&id=1X5pLVFVnBC-OLOYvVLp1BKxcmISduYE9"
     const val DEFAULT_FALLBACK_MANIFEST_URL =
         "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/manifest.json"
     const val DRIVE_FOLDER_URL =

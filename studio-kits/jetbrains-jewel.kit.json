@@ -1,0 +1,62 @@
+{
+  "id": "kit_jetbrains_jewel",
+  "name": "JetBrains Jewel (IntUI)",
+  "version": "0.27.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Developer UI",
+  "description": "Dense IDE-grade IntUI inspector panels, Darcula surfaces, crisp focus borders, and toolbars.",
+  "theme": {
+    "surfaceHex": "#1E1F22",
+    "cardHex": "#2B2D30",
+    "accentHex": "#3574F0",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#43454A",
+    "textPrimaryHex": "#BCBEC4",
+    "textSecondaryHex": "#868A91",
+    "cornerRadiusDp": 6,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 520.0,
+    "defaultDampingRatio": 0.92
+  },
+  "templates": [
+    {
+      "id": "tpl_jewel_header",
+      "name": "IntUI Tool Window Bar",
+      "type": "HEADER_BAR",
+      "title": "Project \u00b7 main",
+      "subtitle": "Gradle Sync \u00b7 Build \u00b7 Run",
+      "wDp": 312,
+      "hDp": 52,
+      "cornerRadiusDp": 6,
+      "fillHex": "#2B2D30",
+      "strokeHex": "#43454A",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_jewel_input",
+      "name": "IntUI Search Everywhere",
+      "type": "INPUT_FIELD",
+      "title": "Search classes, files, actions...",
+      "subtitle": "Double Shift \u00b7 Jewel Focus Ring",
+      "wDp": 312,
+      "hDp": 56,
+      "cornerRadiusDp": 6,
+      "fillHex": "#1E1F22",
+      "strokeHex": "#3574F0",
+      "strokeWidthDp": 1.5
+    },
+    {
+      "id": "tpl_jewel_toast",
+      "name": "IDE Balloon Notification",
+      "type": "SONNER_TOAST",
+      "title": "Build completed in 14s",
+      "subtitle": "app-debug.apk ready \u00b7 Locate",
+      "wDp": 312,
+      "hDp": 72,
+      "cornerRadiusDp": 8,
+      "fillHex": "#2B2D30",
+      "strokeHex": "#4E5157",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

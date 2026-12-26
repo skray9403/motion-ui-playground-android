@@ -1,0 +1,62 @@
+{
+  "id": "kit_neo_brutalism",
+  "name": "Neo-Brutalism Bold",
+  "version": "1.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Editorial & Brand",
+  "description": "High-contrast 3dp ink borders, electric acid yellow & coral blocks, and snappy zero-overshoot springs.",
+  "theme": {
+    "surfaceHex": "#FFFDF5",
+    "cardHex": "#FFE600",
+    "accentHex": "#FF5E5B",
+    "onAccentHex": "#000000",
+    "borderHex": "#000000",
+    "textPrimaryHex": "#000000",
+    "textSecondaryHex": "#222222",
+    "cornerRadiusDp": 4,
+    "borderWidthDp": 3.0,
+    "defaultStiffness": 650.0,
+    "defaultDampingRatio": 0.95
+  },
+  "templates": [
+    {
+      "id": "tpl_brut_hero",
+      "name": "Brutalist Poster Card",
+      "type": "HERO_CARD",
+      "title": "SHIP FAST. BREAK RULES.",
+      "subtitle": "3dp hard border \u00b7 Acid Yellow",
+      "wDp": 312,
+      "hDp": 144,
+      "cornerRadiusDp": 4,
+      "fillHex": "#FFE600",
+      "strokeHex": "#000000",
+      "strokeWidthDp": 3.0
+    },
+    {
+      "id": "tpl_brut_cta",
+      "name": "Brutalist CTA Block",
+      "type": "ACTION_BUTTON",
+      "title": "LAUNCH DROP \u2192",
+      "subtitle": "Zero-blur crisp press",
+      "wDp": 260,
+      "hDp": 54,
+      "cornerRadiusDp": 4,
+      "fillHex": "#FF5E5B",
+      "strokeHex": "#000000",
+      "strokeWidthDp": 3.0
+    },
+    {
+      "id": "tpl_brut_chip",
+      "name": "Brutalist Tag Pill",
+      "type": "PILL_CHIP",
+      "title": "NEW RELEASE #04",
+      "subtitle": "Bold stamp",
+      "wDp": 180,
+      "hDp": 40,
+      "cornerRadiusDp": 4,
+      "fillHex": "#A3E635",
+      "strokeHex": "#000000",
+      "strokeWidthDp": 2.5
+    }
+  ]
+}

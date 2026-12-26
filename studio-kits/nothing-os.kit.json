@@ -1,0 +1,62 @@
+{
+  "id": "kit_nothing_os",
+  "name": "Nothing OS Dot Kit",
+  "version": "3.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Minimalist Hardware",
+  "description": "Monochrome stark contrast, circular hardware widgets, and signature Nothing Red indicator accents.",
+  "theme": {
+    "surfaceHex": "#000000",
+    "cardHex": "#141414",
+    "accentHex": "#D71921",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#2A2A2A",
+    "textPrimaryHex": "#FFFFFF",
+    "textSecondaryHex": "#8A8A8A",
+    "cornerRadiusDp": 24,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 480.0,
+    "defaultDampingRatio": 0.85
+  },
+  "templates": [
+    {
+      "id": "tpl_nothing_metric",
+      "name": "Glyph Status Widget",
+      "type": "METRIC_TILE",
+      "title": "84% \u00b7 GLYPH ON",
+      "subtitle": "ESSENTIAL NOTIFICATIONS",
+      "wDp": 220,
+      "hDp": 104,
+      "cornerRadiusDp": 24,
+      "fillHex": "#141414",
+      "strokeHex": "#2A2A2A",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_nothing_toggle",
+      "name": "Quick Setting Pill",
+      "type": "TOGGLE_ROW",
+      "title": "FLIP TO GLYPH",
+      "subtitle": "Silent light alerts",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 32,
+      "fillHex": "#141414",
+      "strokeHex": "#D71921",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_nothing_media",
+      "name": "Nothing Audio Widget",
+      "type": "MEDIA_PLAYER",
+      "title": "EAR (3) \u00b7 ANC HIGH",
+      "subtitle": "TRANSPARENCY \u00b7 EQ STUDIO",
+      "wDp": 312,
+      "hDp": 112,
+      "cornerRadiusDp": 26,
+      "fillHex": "#141414",
+      "strokeHex": "#2A2A2A",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

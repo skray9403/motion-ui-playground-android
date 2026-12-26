@@ -1,0 +1,62 @@
+{
+  "id": "kit_mochi_compose",
+  "name": "Mochi Compose 0.5",
+  "version": "0.5.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Design System",
+  "description": "Soft Monet dynamic surfaces, continuous squircles, frosted liquid backdrops, and bouncy tactile controls.",
+  "theme": {
+    "surfaceHex": "#101418",
+    "cardHex": "#1A2128",
+    "accentHex": "#80D8FF",
+    "onAccentHex": "#003547",
+    "borderHex": "#2B3642",
+    "textPrimaryHex": "#E3EEF7",
+    "textSecondaryHex": "#9EB1C2",
+    "cornerRadiusDp": 26,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 340.0,
+    "defaultDampingRatio": 0.68
+  },
+  "templates": [
+    {
+      "id": "tpl_mochi_glass",
+      "name": "Mochi Liquid Glass Card",
+      "type": "FROSTED_GLASS_CARD",
+      "title": "Monet Dynamic Glass",
+      "subtitle": "Continuous squircle \u00b7 Soft specular rim",
+      "wDp": 312,
+      "hDp": 140,
+      "cornerRadiusDp": 26,
+      "fillHex": "#1E2936",
+      "strokeHex": "#3B4F66",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_mochi_toggle",
+      "name": "Mochi Squircle Toggle",
+      "type": "TOGGLE_ROW",
+      "title": "Adaptive Monet Surface",
+      "subtitle": "Bouncy thumb spring \u00b7 0.68 damping",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 22,
+      "fillHex": "#1A2128",
+      "strokeHex": "#2B3642",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_mochi_dock",
+      "name": "Mochi Floating Dock",
+      "type": "FLOATING_TAB_BAR",
+      "title": "Home \u00b7 Studio \u00b7 Kits \u00b7 Export",
+      "subtitle": "Frosted floating navigation capsule",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 32,
+      "fillHex": "#1E2936",
+      "strokeHex": "#3B4F66",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

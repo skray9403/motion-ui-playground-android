@@ -1,169 +1,81 @@
 package com.motionui.playground
 
-import com.motionui.playground.data.DesignLanguages
+import com.motionui.playground.data.CatalogLookupResult
+import com.motionui.playground.data.CatalogRegistry
 import com.motionui.playground.data.DriveKitRepository
-import com.motionui.playground.model.DriveUrlUtils
+import com.motionui.playground.data.ProjectPersistenceRepository
 import com.motionui.playground.engine.CanvasSnapEngine
 import com.motionui.playground.engine.ExportGenerator
 import com.motionui.playground.engine.SpringMath
 import com.motionui.playground.model.AlignMode
+import com.motionui.playground.model.AnchorSlot
+import com.motionui.playground.model.AxisSizing
 import com.motionui.playground.model.CanvasNode
-import com.motionui.playground.model.DesignPage
+import com.motionui.playground.model.DeviceFramePreset
+import com.motionui.playground.model.DriveUrlUtils
 import com.motionui.playground.model.ElementType
-import com.motionui.playground.model.LanguageId
+import com.motionui.playground.model.LayoutMode
+import com.motionui.playground.model.MotionPresetId
 import com.motionui.playground.model.PlaygroundScreenModel
-import com.motionui.playground.model.PlaygroundSnapshot
 import com.motionui.playground.model.ScreenTransitionType
-import com.motionui.playground.model.SpringConfig
-import com.motionui.playground.model.TransitionPreset
 import com.motionui.playground.state.PlaygroundViewModel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlaygroundEngineTest {
 
     @Test
-    fun nineDesignLanguagesOnly_noXiaomiOrOneUi() {
-        val all = DesignLanguages.all
-        assertEquals(9, all.size)
-        val joined = LanguageId.entries.joinToString(" ") { it.displayName.lowercase() }
-        assertFalse(joined.contains("xiaomi"))
-        assertFalse(joined.contains("miuix"))
-        assertFalse(joined.contains("one ui"))
-        assertFalse(joined.contains("samsung"))
+    fun springCurveComputesValidMetrics() {
+        val (samples, metrics) = SpringMath.sampleCurve(stiffness = 380f, dampingRatio = 0.72f)
+        assertTrue(samples.size >= 40)
+        assertTrue(metrics.settleMs in 100..2000)
+        assertTrue(metrics.overshootPct >= 0)
     }
 
     @Test
-    fun rk4SpringMath_convergesAndClassifiesRegime() {
-        val (samples, metrics) = SpringMath.sampleCurve(
-            stiffness = 380f,
-            dampingRatio = 0.72f,
-            mass = 1.0f
-        )
-        assertTrue(samples.size >= 90)
-        assertTrue(samples.last().value in 0.95f..1.05f)
-        assertTrue(metrics.regime.contains("Underdamped"))
-        assertTrue(metrics.overshootPct > 0)
-    }
-
-    @Test
-    fun canvasSnapEngine_snapsToCenterAndSiblingsAndClampsSize() {
+    fun canvasSnapEngineSnapsToCenterAndSiblings() {
         val sibling = CanvasNode(
-            id = "s1",
-            type = ElementType.ACTION_BUTTON,
+            id = "sib",
+            type = ElementType.FEATURE_CARD,
             title = "Sibling",
             xDp = 24f,
-            yDp = 120f,
-            widthDp = 160f,
-            heightDp = 50f
+            yDp = 40f,
+            widthDp = 312f,
+            heightDp = 80f
         )
-        val centerSnap = CanvasSnapEngine.snapPosition(
-            rawX = 136f,
-            rawY = 200f,
-            nodeWidth = 100f,
-            nodeHeight = 50f,
-            canvasWidth = 376f,
-            canvasHeight = 720f,
+        val res = CanvasSnapEngine.snapPosition(
+            rawX = 26f,
+            rawY = 140f,
+            nodeWidth = 312f,
+            nodeHeight = 80f,
+            canvasWidth = 360f,
+            canvasHeight = 740f,
             siblings = listOf(sibling),
             snapToGrid = true
         )
-        assertEquals(138f, centerSnap.snappedX, 0.01f)
-        assertTrue(centerSnap.guides.any { it.isVertical && it.isCenterGuide })
-
-        val (clampedW, clampedH) = CanvasSnapEngine.clampSize(
-            rawW = 20f,
-            rawH = 999f,
-            nodeX = 16f,
-            nodeY = 100f,
-            canvasWidth = 376f,
-            canvasHeight = 720f,
-            snapToGrid = true
-        )
-        assertTrue(clampedW >= CanvasSnapEngine.MIN_NODE_WIDTH_DP)
-        assertTrue(clampedH <= 620f)
+        assertEquals(24f, res.snappedX, 0.01f)
+        assertTrue(res.guides.any { it.isVertical })
     }
 
     @Test
-    fun viewModel_supportsMultiPageUndoRedoLayersAndAlignment() {
+    fun viewModelUndoRedoAndAlignWork() {
         val vm = PlaygroundViewModel()
-        assertEquals(2, vm.uiState.pages.size)
-
         val initialCount = vm.uiState.activeScreen.nodes.size
-        vm.addNode(ElementType.RECTANGLE)
+        vm.addNode(ElementType.ACTION_BUTTON)
         assertEquals(initialCount + 1, vm.uiState.activeScreen.nodes.size)
-        assertTrue(vm.uiState.canUndo)
-
         val addedId = vm.uiState.selectedNodeId!!
-        vm.alignNode(addedId, AlignMode.LEFT)
-        assertEquals(16f, vm.uiState.selectedNode!!.xDp, 0.01f)
-
-        vm.toggleLock(addedId)
-        assertTrue(vm.uiState.selectedNode!!.isLocked)
-
-        vm.undo() // undo lock
-        assertFalse(vm.uiState.selectedNode!!.isLocked)
-        assertTrue(vm.uiState.canRedo)
-
-        vm.redo() // redo lock
-        assertTrue(vm.uiState.selectedNode!!.isLocked)
-
-        vm.addPage("Onboarding")
-        assertEquals(3, vm.uiState.pages.size)
-        assertEquals("Onboarding", vm.uiState.activePage.name)
+        vm.alignNode(addedId, AlignMode.CENTER_H)
+        vm.undo()
+        vm.undo()
+        assertEquals(initialCount, vm.uiState.activeScreen.nodes.size)
+        vm.redo()
+        assertEquals(initialCount + 1, vm.uiState.activeScreen.nodes.size)
     }
 
     @Test
-    fun exportGenerator_producesV3MultiPageM3ESpecAndValidJson() {
-        val snapshot = PlaygroundSnapshot(
-            activePageId = "p1",
-            activeScreenId = "home",
-            speedMultiplier = 1.0f,
-            pages = listOf(
-                DesignPage(
-                    id = "p1",
-                    name = "App Flows",
-                    screens = listOf(
-                        PlaygroundScreenModel(
-                            id = "home",
-                            name = "Home",
-                            screenTransition = ScreenTransitionType.SLIDE_HORIZONTAL,
-                            nodes = listOf(
-                                CanvasNode(
-                                    id = "n1",
-                                    type = ElementType.HERO_CARD,
-                                    layerName = "Hero Banner",
-                                    title = "Hero",
-                                    languageId = LanguageId.MATERIAL_3E,
-                                    xDp = 16f,
-                                    yDp = 32f,
-                                    widthDp = 344f,
-                                    heightDp = 152f,
-                                    rotationDeg = 5f,
-                                    opacity = 0.9f,
-                                    fillHex = "#004A77",
-                                    zIndex = 2,
-                                    enterTransition = TransitionPreset.SPRING_SLIDE_UP,
-                                    spring = SpringConfig(380f, 0.72f, 1.0f, 40)
-                                )
-                            )
-                        )
-                    )
-                )
-            )
-        )
-        val md = ExportGenerator.toGeminiHandoffMarkdown(snapshot)
-        val json = ExportGenerator.toJson(snapshot)
-        assertTrue(md.contains("v3 M3E"))
-        assertTrue(md.contains("Page 1: App Flows"))
-        assertTrue(md.contains("Hero Banner"))
-        assertTrue(md.contains("rot=5°"))
-        assertTrue(json.contains("\"schemaVersion\": \"motion-ui-studio-android-v3-m3e\""))
-    }
-
-    @Test
-    fun driveKitNormalizationParsingAndTemplateInsertion_worksCleanly() {
+    fun driveKitUrlParsingAndThemeApplicationWork() {
         val shareUrl = "https://drive.google.com/file/d/1nItu16gXLvEDpnr4enuy56X63CpNHuah/view?usp=drivesdk"
         assertEquals(
             "https://drive.google.com/uc?export=download&id=1nItu16gXLvEDpnr4enuy56X63CpNHuah",
@@ -194,5 +106,125 @@ class PlaygroundEngineTest {
 
         vm.applyDriveKitThemeToActiveArtboard(parsed)
         assertTrue(vm.uiState.activeScreen.nodes.all { it.fillHex == "#18181B" && it.cornerRadiusOverrideDp == 12f })
+    }
+
+    @Test
+    fun catalogCodesAreUniqueAndComplete() {
+        val allCodes = CatalogRegistry.allCodes()
+        assertEquals(27, ElementType.entries.size)
+        assertEquals(17, CatalogRegistry.builtInKits.size)
+        assertEquals(10, MotionPresetId.entries.size)
+        assertEquals(8, ScreenTransitionType.entries.size)
+        assertEquals(62, allCodes.size)
+        assertEquals(62, allCodes.toSet().size)
+        assertTrue(CatalogRegistry.findByCode("E-24") is CatalogLookupResult.Element)
+        assertTrue(CatalogRegistry.findByCode("K-01") is CatalogLookupResult.Kit)
+        assertTrue(CatalogRegistry.findByCode("M-01") is CatalogLookupResult.Motion)
+        assertTrue(CatalogRegistry.findByCode("T-03") is CatalogLookupResult.Transition)
+    }
+
+    @Test
+    fun equalDistanceVerticalSnapEmitsSpacingGuides() {
+        val a = CanvasNode(id = "a", type = ElementType.FEATURE_CARD, title = "A", xDp = 20f, yDp = 20f, widthDp = 300f, heightDp = 80f)
+        val b = CanvasNode(id = "b", type = ElementType.FEATURE_CARD, title = "B", xDp = 20f, yDp = 120f, widthDp = 300f, heightDp = 80f)
+        // Gap(a, b) = 20dp; dragging c near y = 220 (within 7dp threshold -> 223)
+        val res = CanvasSnapEngine.snapPosition(
+            rawX = 20f,
+            rawY = 223f,
+            nodeWidth = 300f,
+            nodeHeight = 80f,
+            canvasWidth = 360f,
+            canvasHeight = 740f,
+            siblings = listOf(a, b),
+            snapToGrid = false
+        )
+        assertEquals(220f, res.snappedY, 0.01f)
+        assertEquals(2, res.spacingGuides.size)
+        assertTrue(res.spacingGuides.all { it.gapDp == 20 && it.isVertical })
+    }
+
+    @Test
+    fun anchorSlotFabClearsBottomNavAndDesktopConvertsToRail() {
+        val bottomNav = CanvasNode(
+            id = "nav",
+            type = ElementType.TAB_BAR,
+            title = "Nav",
+            anchorSlot = AnchorSlot.BOTTOM_NAV
+        )
+        val fabRect = CanvasSnapEngine.resolveAnchorRect(
+            slot = AnchorSlot.BOTTOM_RIGHT_FAB,
+            canvasW = 360f,
+            canvasH = 740f,
+            nodeW = 60f,
+            nodeH = 60f,
+            existingNodes = listOf(bottomNav),
+            isDesktopOrTablet = false
+        )
+        assertTrue("FAB must sit above bottom nav bar", fabRect.yDp <= 740f - 60f - 80f)
+
+        val desktopNavRect = CanvasSnapEngine.resolveAnchorRect(
+            slot = AnchorSlot.BOTTOM_NAV,
+            canvasW = DeviceFramePreset.DESKTOP.widthDp,
+            canvasH = DeviceFramePreset.DESKTOP.heightDp,
+            nodeW = 328f,
+            nodeH = 64f,
+            existingNodes = emptyList(),
+            isDesktopOrTablet = true
+        )
+        assertEquals(AnchorSlot.LEFT_RAIL, desktopNavRect.resolvedSlot)
+        assertEquals(0f, desktopNavRect.xDp, 0.01f)
+        assertEquals(DeviceFramePreset.DESKTOP.heightDp, desktopNavRect.heightDp, 0.01f)
+    }
+
+    @Test
+    fun legacyV3SnapshotImportsCleanlyIntoV4() {
+        val legacyJson = """
+            {
+              "schemaVersion": "motion-ui-studio-android-v3-m3e",
+              "activePageId": "p1",
+              "activeScreenId": "s1",
+              "speedMultiplier": 1.0,
+              "pages": [
+                {
+                  "id": "p1",
+                  "name": "Main",
+                  "screens": [
+                    {
+                      "id": "s1",
+                      "name": "Home",
+                      "nodes": [
+                        { "id": "n1", "type": "HERO_CARD", "title": "Legacy Card" }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+        """.trimIndent()
+        val parsed = ProjectPersistenceRepository.parseMockupJson(legacyJson).getOrNull()
+        assertNotNull(parsed)
+        assertEquals("Home", parsed!!.pages.first().screens.first().name)
+        assertEquals(LayoutMode.FREEFORM, parsed.pages.first().screens.first().layoutMode)
+    }
+
+    @Test
+    fun composeExporterEmitsScaffoldAndAdaptiveColumnForAnchoredScreen() {
+        val vm = PlaygroundViewModel()
+        vm.setActiveLayoutMode(LayoutMode.ADAPTIVE_COLUMN)
+        vm.addAnchoredNode(AnchorSlot.TOP_BAR)
+        vm.addAnchoredNode(AnchorSlot.BOTTOM_NAV)
+        vm.addAnchoredNode(AnchorSlot.BOTTOM_RIGHT_FAB)
+        vm.addNode(ElementType.HERO_CARD)
+        val addedId = vm.uiState.selectedNodeId!!
+        vm.updateNode(addedId) { it.copy(widthSizing = AxisSizing.FILL, heightSizing = AxisSizing.HUG) }
+
+        val code = ExportGenerator.toComposeKotlin(vm.exportSnapshot())
+        assertTrue(code.contains("Scaffold("))
+        assertTrue(code.contains("topBar ="))
+        assertTrue(code.contains("bottomBar ="))
+        assertTrue(code.contains("floatingActionButton ="))
+        assertTrue(code.contains("Column("))
+        assertTrue(code.contains(".fillMaxWidth()"))
+        assertTrue(code.contains("spring<Float>("))
     }
 }

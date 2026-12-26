@@ -58,6 +58,7 @@ import androidx.compose.ui.zIndex
 import com.motionui.playground.model.CanvasNode
 import com.motionui.playground.model.PlaygroundScreenModel
 import com.motionui.playground.model.SnapGuide
+import com.motionui.playground.model.SpacingGuide
 import com.motionui.playground.model.TapActionType
 import com.motionui.playground.ui.theme.LocalStudioChrome
 import kotlin.math.roundToInt
@@ -68,6 +69,9 @@ fun FreeformCanvas(
     selectedNodeId: String?,
     draggingNodeId: String?,
     activeGuides: List<SnapGuide>,
+    spacingGuides: List<SpacingGuide> = emptyList(),
+    externalZoom: Float? = null,
+    onZoomChange: ((Float) -> Unit)? = null,
     canvasWidthDp: Float,
     canvasHeightDp: Float,
     isPlayMode: Boolean,
@@ -88,14 +92,16 @@ fun FreeformCanvas(
     val chrome = LocalStudioChrome.current
     val density = LocalDensity.current
 
-    var zoom by remember { mutableFloatStateOf(1f) }
+    var internalZoom by remember { mutableFloatStateOf(0.84f) }
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
 
+    val zoom = externalZoom ?: internalZoom
     val effectiveZoom = if (isPlayMode) 1f else zoom
     val effectivePanX = if (isPlayMode) 0f else panX
     val effectivePanY = if (isPlayMode) 0f else panY
     val currentZoomState by rememberUpdatedState(effectiveZoom)
+    val isDraggingAnyNode by rememberUpdatedState(draggingNodeId != null)
 
     Box(
         modifier = modifier
@@ -109,9 +115,12 @@ fun FreeformCanvas(
             .pointerInput(isPlayMode) {
                 if (!isPlayMode) {
                     detectTransformGestures { _, pan, gestureZoom, _ ->
-                        zoom = (zoom * gestureZoom).coerceIn(0.55f, 2.2f)
-                        panX = (panX + pan.x).coerceIn(-650f, 650f)
-                        panY = (panY + pan.y).coerceIn(-850f, 850f)
+                        if (!isDraggingAnyNode) {
+                            val nextZoom = (currentZoomState * gestureZoom).coerceIn(0.32f, 2.2f)
+                            if (onZoomChange != null) onZoomChange(nextZoom) else internalZoom = nextZoom
+                            panX = (panX + pan.x).coerceIn(-900f, 900f)
+                            panY = (panY + pan.y).coerceIn(-900f, 900f)
+                        }
                     }
                 }
             },
@@ -290,6 +299,55 @@ fun FreeformCanvas(
                                 pathEffect = if (guide.isCenterGuide) null else dash
                             )
                         }
+                    }
+                }
+            }
+
+            // Equal-Distance Spacing Guides (Figma-style magenta brackets + dp pills)
+            if (!isPlayMode && spacingGuides.isNotEmpty()) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .zIndex(1550f)
+                ) {
+                    val cap = 5.dp.toPx()
+                    spacingGuides.forEach { sg ->
+                        val color = chrome.guideMagenta
+                        if (sg.isVertical) {
+                            val xPx = sg.crossAxisDp.dp.toPx()
+                            val y1 = sg.startDp.dp.toPx()
+                            val y2 = sg.endDp.dp.toPx()
+                            drawLine(color, Offset(xPx, y1), Offset(xPx, y2), strokeWidth = 1.5.dp.toPx())
+                            drawLine(color, Offset(xPx - cap, y1), Offset(xPx + cap, y1), strokeWidth = 1.5.dp.toPx())
+                            drawLine(color, Offset(xPx - cap, y2), Offset(xPx + cap, y2), strokeWidth = 1.5.dp.toPx())
+                        } else {
+                            val yPx = sg.crossAxisDp.dp.toPx()
+                            val x1 = sg.startDp.dp.toPx()
+                            val x2 = sg.endDp.dp.toPx()
+                            drawLine(color, Offset(x1, yPx), Offset(x2, yPx), strokeWidth = 1.5.dp.toPx())
+                            drawLine(color, Offset(x1, yPx - cap), Offset(x1, yPx + cap), strokeWidth = 1.5.dp.toPx())
+                            drawLine(color, Offset(x2, yPx - cap), Offset(x2, yPx + cap), strokeWidth = 1.5.dp.toPx())
+                        }
+                    }
+                }
+                spacingGuides.forEach { sg ->
+                    val pillX = if (sg.isVertical) sg.crossAxisDp + 6f else (sg.startDp + sg.endDp) / 2f - 18f
+                    val pillY = if (sg.isVertical) (sg.startDp + sg.endDp) / 2f - 9f else sg.crossAxisDp + 6f
+                    Surface(
+                        modifier = Modifier
+                            .offset(pillX.dp, pillY.dp)
+                            .zIndex(1600f),
+                        shape = RoundedCornerShape(6.dp),
+                        color = chrome.guideMagenta
+                    ) {
+                        Text(
+                            text = "${sg.gapDp}dp",
+                            color = Color.White,
+                            fontSize = 9.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                        )
                     }
                 }
             }

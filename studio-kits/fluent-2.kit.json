@@ -1,0 +1,62 @@
+{
+  "id": "kit_fluent_2",
+  "name": "Microsoft Fluent 2",
+  "version": "2.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Design System",
+  "description": "Mica & Acrylic layered surfaces, crisp 1dp subtle stroke lighting, and Fluent command controls.",
+  "theme": {
+    "surfaceHex": "#202020",
+    "cardHex": "#2B2B2B",
+    "accentHex": "#60CDFF",
+    "onAccentHex": "#000000",
+    "borderHex": "#3D3D3D",
+    "textPrimaryHex": "#FFFFFF",
+    "textSecondaryHex": "#C8C8C8",
+    "cornerRadiusDp": 8,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 440.0,
+    "defaultDampingRatio": 0.9
+  },
+  "templates": [
+    {
+      "id": "tpl_fluent_acrylic",
+      "name": "Fluent Acrylic Card",
+      "type": "FROSTED_GLASS_CARD",
+      "title": "Mica Alt Surface",
+      "subtitle": "Luminosity blend \u00b7 1dp top highlight",
+      "wDp": 312,
+      "hDp": 136,
+      "cornerRadiusDp": 8,
+      "fillHex": "#2B2B2B",
+      "strokeHex": "#454545",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_fluent_button",
+      "name": "Fluent Accent Button",
+      "type": "ACTION_BUTTON",
+      "title": "Sync Workspace",
+      "subtitle": "Fluent 2 Primary Control",
+      "wDp": 240,
+      "hDp": 48,
+      "cornerRadiusDp": 6,
+      "fillHex": "#60CDFF",
+      "strokeHex": "#60CDFF",
+      "strokeWidthDp": 0.0
+    },
+    {
+      "id": "tpl_fluent_metric",
+      "name": "Fluent Telemetry Tile",
+      "type": "METRIC_TILE",
+      "title": "99.94% Uptime",
+      "subtitle": "Azure East \u00b7 Last 30 days",
+      "wDp": 200,
+      "hDp": 96,
+      "cornerRadiusDp": 8,
+      "fillHex": "#2B2B2B",
+      "strokeHex": "#3D3D3D",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

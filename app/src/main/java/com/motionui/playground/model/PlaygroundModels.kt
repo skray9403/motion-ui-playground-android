@@ -16,45 +16,123 @@ enum class LanguageId(val displayName: String, val shortName: String) {
 }
 
 @Serializable
-enum class ElementType(val label: String, val category: String, val defaultW: Float, val defaultH: Float) {
-    // Primitives (Figma core building blocks)
-    FRAME_CONTAINER("Frame", "Primitives", 320f, 180f),
-    RECTANGLE("Rectangle", "Primitives", 140f, 100f),
-    TEXT_BLOCK("Text", "Primitives", 220f, 44f),
-    AVATAR_CIRCLE("Circle / Avatar", "Primitives", 56f, 56f),
-    IMAGE_FRAME("Image Frame", "Primitives", 344f, 160f),
-    DIVIDER_LINE("Divider", "Primitives", 344f, 16f),
+enum class StudioPaletteId(val displayName: String) {
+    IRIS("Iris Pop"),
+    TERRACOTTA("Terracotta Sun"),
+    MATCHA("Matcha Berry"),
+    COBALT("Cobalt Citrus")
+}
 
-    // Navigation
-    HEADER_BAR("Top Header", "Navigation", 344f, 64f),
-    TAB_BAR("Bottom Tab Bar", "Navigation", 344f, 64f),
+@Serializable
+enum class DeviceFramePreset(
+    val label: String,
+    val shortLabel: String,
+    val widthDp: Float,
+    val heightDp: Float,
+    val isDesktopOrTablet: Boolean = false
+) {
+    COMPACT_PHONE("Compact Phone", "Phone", 360f, 740f, false),
+    FLAGSHIP_PHONE("Flagship Phone", "Flagship", 412f, 860f, false),
+    SMALL_COVER("Small / Cover", "Small", 320f, 620f, false),
+    FOLDABLE("Foldable Unfolded", "Foldable", 673f, 841f, true),
+    TABLET("Tablet Landscape", "Tablet", 900f, 600f, true),
+    DESKTOP("Desktop Window", "Desktop", 1280f, 800f, true),
+    WIDESCREEN("Widescreen 16:9", "Wide", 1440f, 900f, true)
+}
 
-    // Surfaces
-    HERO_CARD("Hero Card", "Surfaces", 344f, 152f),
-    FEATURE_CARD("Content Card", "Surfaces", 344f, 88f),
-    METRIC_TILE("Metric Tile", "Surfaces", 164f, 108f),
-    MODAL_SHEET("Floating Sheet", "Surfaces", 344f, 136f),
+@Serializable
+enum class LayoutMode(val label: String) {
+    FREEFORM("Freeform"),
+    ADAPTIVE_COLUMN("Adaptive Stack"),
+    ADAPTIVE_GRID("Adaptive Grid")
+}
 
-    // Controls
-    ACTION_BUTTON("Action Button", "Controls", 164f, 50f),
-    FLOATING_FAB("Floating FAB", "Controls", 60f, 60f),
-    TOGGLE_ROW("Toggle Row", "Controls", 344f, 68f),
-    INPUT_FIELD("Text Input", "Controls", 344f, 56f),
-    PILL_CHIP("Status Chip", "Controls", 128f, 36f),
-    ICON_BADGE("Icon Badge", "Controls", 52f, 52f),
+@Serializable
+enum class AxisSizing(val label: String) {
+    FIXED("Fixed"),
+    FILL("Fill"),
+    HUG("Hug")
+}
 
-    // Media & Chat
-    CHAT_BUBBLE("Chat Bubble", "Media & Chat", 260f, 72f),
-    MEDIA_PLAYER("Mini Player", "Media & Chat", 344f, 76f),
+@Serializable
+enum class AnchorSlot(val label: String, val shortLabel: String) {
+    NONE("Free", "Free"),
+    TOP_BAR("Top Bar / Titlebar", "Top Bar"),
+    BOTTOM_NAV("Bottom Nav Bar", "Bottom Nav"),
+    BOTTOM_RIGHT_FAB("Bottom-Right FAB", "FAB"),
+    LEFT_RAIL("Left Rail / Sidebar", "Left Rail"),
+    FLOATING_BOTTOM("Floating Toolbar", "Float Bar")
+}
 
-    // FX & Drive Kit Blocks
-    SHIMMER_SKELETON("Shimmer Skeleton", "FX & Kits", 312f, 96f),
-    FROSTED_GLASS_CARD("Frosted Blur Card", "FX & Kits", 312f, 110f),
-    SONNER_TOAST("Sonner Toast", "FX & Kits", 312f, 72f),
-    ELASTIC_SCRUBBER("Elastic Scrubber", "FX & Kits", 312f, 64f),
-    CHART_CARD("Live Chart Card", "FX & Kits", 312f, 148f),
-    SWIPE_ROW("Swipe Action Row", "FX & Kits", 312f, 72f),
-    FLOATING_TAB_BAR("Floating Tab Bar", "FX & Kits", 312f, 68f)
+@Serializable
+enum class ElementType(
+    val label: String,
+    val category: String,
+    val defaultW: Float,
+    val defaultH: Float,
+    val code: String
+) {
+    // Primitives (E-01 .. E-06)
+    FRAME_CONTAINER("Frame", "Primitives", 320f, 180f, "E-01"),
+    RECTANGLE("Rectangle", "Primitives", 140f, 100f, "E-02"),
+    TEXT_BLOCK("Text", "Primitives", 220f, 44f, "E-03"),
+    AVATAR_CIRCLE("Circle / Avatar", "Primitives", 56f, 56f, "E-04"),
+    IMAGE_FRAME("Image Frame", "Primitives", 320f, 160f, "E-05"),
+    DIVIDER_LINE("Divider", "Primitives", 320f, 16f, "E-06"),
+
+    // Navigation (E-07 .. E-08)
+    HEADER_BAR("Top Header", "Navigation", 328f, 60f, "E-07"),
+    TAB_BAR("Bottom Tab Bar", "Navigation", 328f, 64f, "E-08"),
+
+    // Surfaces (E-09 .. E-12)
+    HERO_CARD("Hero Card", "Surfaces", 320f, 148f, "E-09"),
+    FEATURE_CARD("Content Card", "Surfaces", 320f, 88f, "E-10"),
+    METRIC_TILE("Metric Tile", "Surfaces", 156f, 104f, "E-11"),
+    MODAL_SHEET("Floating Sheet", "Surfaces", 320f, 136f, "E-12"),
+
+    // Controls (E-13 .. E-18)
+    ACTION_BUTTON("Action Button", "Controls", 164f, 50f, "E-13"),
+    FLOATING_FAB("Floating FAB", "Controls", 60f, 60f, "E-14"),
+    TOGGLE_ROW("Toggle Row", "Controls", 320f, 64f, "E-15"),
+    INPUT_FIELD("Text Input", "Controls", 320f, 56f, "E-16"),
+    PILL_CHIP("Status Chip", "Controls", 128f, 38f, "E-17"),
+    ICON_BADGE("Icon Badge", "Controls", 52f, 52f, "E-18"),
+
+    // Media & Chat (E-19 .. E-20)
+    CHAT_BUBBLE("Chat Bubble", "Media & Chat", 260f, 72f, "E-19"),
+    MEDIA_PLAYER("Mini Player", "Media & Chat", 320f, 76f, "E-20"),
+
+    // FX & Drive Kit Blocks (E-21 .. E-27)
+    SHIMMER_SKELETON("Shimmer Skeleton", "FX & Kits", 312f, 96f, "E-21"),
+    FROSTED_GLASS_CARD("Frosted Blur Card", "FX & Kits", 312f, 110f, "E-22"),
+    SONNER_TOAST("Sonner Toast", "FX & Kits", 312f, 72f, "E-23"),
+    ELASTIC_SCRUBBER("Elastic Scrubber", "FX & Kits", 312f, 64f, "E-24"),
+    CHART_CARD("Live Chart Card", "FX & Kits", 312f, 148f, "E-25"),
+    SWIPE_ROW("Swipe Action Row", "FX & Kits", 312f, 72f, "E-26"),
+    FLOATING_TAB_BAR("Floating Tab Bar", "FX & Kits", 312f, 64f, "E-27")
+}
+
+@Serializable
+enum class MotionPresetId(
+    val code: String,
+    val label: String,
+    val category: String,
+    val defaultStiffness: Float,
+    val defaultDamping: Float,
+    val defaultDurationMs: Int,
+    val transitionPreset: TransitionPreset,
+    val screenTransition: ScreenTransitionType
+) {
+    SPRING_POP("M-01", "Spring Pop", "Expressive", 460f, 0.52f, 520, TransitionPreset.ELASTIC_POP, ScreenTransitionType.SPRING_POP),
+    SHAPE_MORPH("M-02", "Shape Morph", "Expressive", 380f, 0.62f, 680, TransitionPreset.MORPH_EXPAND, ScreenTransitionType.MORPH_ZOOM),
+    CONTAINER_TRANSFORM("M-03", "Container Transform", "Transitions", 320f, 0.78f, 480, TransitionPreset.MORPH_EXPAND, ScreenTransitionType.MORPH_ZOOM),
+    SHARED_AXIS("M-04", "Shared Axis", "Transitions", 340f, 0.82f, 400, TransitionPreset.SHARED_AXIS_X, ScreenTransitionType.SHARED_AXIS),
+    STAGGER_CASCADE("M-05", "Staggered Cascade", "Micro", 400f, 0.68f, 540, TransitionPreset.SPRING_SLIDE_UP, ScreenTransitionType.FADE_THROUGH),
+    PREDICTIVE_BACK("M-06", "Predictive Back", "Gestures", 360f, 0.76f, 460, TransitionPreset.SPRING_SCALE_FADE, ScreenTransitionType.DISSOLVE),
+    SHEET_DETENT("M-07", "Bottom Sheet Detent", "Gestures", 440f, 0.60f, 500, TransitionPreset.SPRING_SLIDE_UP, ScreenTransitionType.MODAL_SHEET),
+    MAGNETIC_PRESS("M-08", "Magnetic Press", "Micro", 620f, 0.56f, 360, TransitionPreset.ELASTIC_POP, ScreenTransitionType.DISSOLVE),
+    PUSH_PARALLAX("M-09", "Push Parallax", "Transitions", 300f, 0.85f, 440, TransitionPreset.SLIDE_PUSH, ScreenTransitionType.PUSH_PARALLAX),
+    WAVY_PULSE("M-10", "Wavy Pulse", "Expressive", 280f, 0.50f, 640, TransitionPreset.FADE_THROUGH, ScreenTransitionType.DISSOLVE)
 }
 
 @Serializable
@@ -69,12 +147,15 @@ enum class TransitionPreset(val label: String, val description: String) {
 }
 
 @Serializable
-enum class ScreenTransitionType(val label: String) {
-    SLIDE_HORIZONTAL("Slide Push"),
-    SHARED_AXIS("Shared Axis"),
-    FADE_THROUGH("Fade Through"),
-    MODAL_SHEET("Modal Rise"),
-    MORPH_ZOOM("Morph Zoom")
+enum class ScreenTransitionType(val label: String, val code: String) {
+    SLIDE_HORIZONTAL("Push Left", "T-01"),
+    SHARED_AXIS("Shared Axis", "T-02"),
+    MODAL_SHEET("Slide Up Sheet", "T-03"),
+    MORPH_ZOOM("Morph Zoom", "T-04"),
+    FADE_THROUGH("Fade Through", "T-05"),
+    PUSH_PARALLAX("Push Parallax", "T-06"),
+    SPRING_POP("Spring Pop", "T-07"),
+    DISSOLVE("Dissolve", "T-08")
 }
 
 @Serializable
@@ -112,6 +193,10 @@ data class CanvasNode(
     val yDp: Float = 16f,
     val widthDp: Float = type.defaultW,
     val heightDp: Float = type.defaultH,
+    val widthSizing: AxisSizing = AxisSizing.FIXED,
+    val heightSizing: AxisSizing = AxisSizing.FIXED,
+    val anchorSlot: AnchorSlot = AnchorSlot.NONE,
+    val motionPresetId: MotionPresetId? = null,
     val rotationDeg: Float = 0f,
     val opacity: Float = 1f,
     val zIndex: Int = 0,
@@ -138,6 +223,8 @@ data class PlaygroundScreenModel(
     val id: String,
     val name: String,
     val screenTransition: ScreenTransitionType = ScreenTransitionType.SLIDE_HORIZONTAL,
+    val layoutMode: LayoutMode = LayoutMode.FREEFORM,
+    val deviceFrame: DeviceFramePreset = DeviceFramePreset.COMPACT_PHONE,
     val bgHex: String? = null,
     val nodes: List<CanvasNode> = emptyList()
 )
@@ -150,14 +237,27 @@ data class DesignPage(
 )
 
 @Serializable
+data class StudioProjectRecord(
+    val id: String,
+    val name: String,
+    val updatedAt: String = "Just now",
+    val pages: List<DesignPage> = emptyList(),
+    val activePageId: String = "",
+    val activeScreenId: String = ""
+)
+
+@Serializable
 data class PlaygroundSnapshot(
-    val schemaVersion: String = "motion-ui-studio-android-v3-m3e",
+    val schemaVersion: String = "forma-m3e-studio-v4",
     val shell: String = "Google Material 3 Expressive",
+    val projectName: String = "Forma Studio Project",
+    val paletteId: StudioPaletteId = StudioPaletteId.IRIS,
+    val isDarkMode: Boolean = true,
     val activePageId: String,
     val activeScreenId: String,
-    val speedMultiplier: Float,
-    val canvasWidthDp: Float = 376f,
-    val canvasHeightDp: Float = 720f,
+    val speedMultiplier: Float = 1.0f,
+    val canvasWidthDp: Float = 360f,
+    val canvasHeightDp: Float = 740f,
     val pages: List<DesignPage>
 )
 
@@ -167,10 +267,27 @@ data class SnapGuide(
     val isCenterGuide: Boolean = false
 )
 
+data class SpacingGuide(
+    val isVertical: Boolean,
+    val startDp: Float,
+    val endDp: Float,
+    val crossAxisDp: Float,
+    val gapDp: Int
+)
+
 data class SnapResult(
     val snappedX: Float,
     val snappedY: Float,
-    val guides: List<SnapGuide>
+    val guides: List<SnapGuide>,
+    val spacingGuides: List<SpacingGuide> = emptyList()
+)
+
+data class AnchorRect(
+    val xDp: Float,
+    val yDp: Float,
+    val widthDp: Float,
+    val heightDp: Float,
+    val resolvedSlot: AnchorSlot
 )
 
 enum class AlignMode(val label: String) {
@@ -184,8 +301,8 @@ enum class AlignMode(val label: String) {
 }
 
 enum class StarterTemplate(val label: String, val subtitle: String) {
-    MOBILE_CHAT("Mobile Chat Suite", "2 pages · App Flows (Inbox + Thread) & Components"),
-    MUSIC_PLAYER("Audio Player Studio", "Now Playing + Queue flow with spring controls"),
-    FINTECH_CARD("Fintech Home", "Balance hero + metric tiles + transfer modal"),
-    BLANK_CANVAS("Blank Studio", "Empty multi-page Figma workspace")
+    MOBILE_CHAT("Pulse Fintech Flow", "3 linked screens · Home → Transfer → Success"),
+    MUSIC_PLAYER("Nova Audio Player", "Now Playing + Up Next Queue with elastic scrubber"),
+    FINTECH_CARD("Adaptive Dashboard", "Responsive multi-device M3E cards + anchored nav"),
+    BLANK_CANVAS("Blank Studio", "Empty multi-page Forma workspace")
 }

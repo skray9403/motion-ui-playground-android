@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "motion-studio-kit-manifest-v1",
+  "updatedAt": "2026-12-26T22:15:00+05:30",
+  "driveFolderUrl": "https://drive.google.com/drive/folders/1YFQGmSXry4SapeExm6fFqQNRZoflZ8Ir",
+  "kits": [
+    {
+      "id": "kit_m3_expressive",
+      "name": "Material 3 Expressive",
+      "category": "Design System",
+      "driveFileId": "1FwpZZ8s3BudrN7tq7sGAuhpy2o98TT-p",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1FwpZZ8s3BudrN7tq7sGAuhpy2o98TT-p",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/material-3-expressive.kit.json"
+    },
+    {
+      "id": "kit_mochi_compose",
+      "name": "Mochi Compose 0.5",
+      "category": "Design System",
+      "driveFileId": "1BzBpxavzfp_PyyyJk0eK5DXnD22XyBmu",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1BzBpxavzfp_PyyyJk0eK5DXnD22XyBmu",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/mochi-compose.kit.json"
+    },
+    {
+      "id": "kit_shadcn_ui",
+      "name": "shadcn/ui Kit",
+      "category": "Design System",
+      "driveFileId": "1nItu16gXLvEDpnr4enuy56X63CpNHuah",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1nItu16gXLvEDpnr4enuy56X63CpNHuah",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/shadcn-ui.kit.json"
+    },
+    {
+      "id": "kit_carbon_v11",
+      "name": "IBM Carbon v11 Kit",
+      "category": "Enterprise System",
+      "driveFileId": "1cWXNdrQZe5sXT_mcgp2UGFBWaNU_7s9l",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1cWXNdrQZe5sXT_mcgp2UGFBWaNU_7s9l",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/carbon-v11.kit.json"
+    },
+    {
+      "id": "kit_backpack",
+      "name": "Skyscanner Backpack Kit",
+      "category": "Consumer Travel",
+      "driveFileId": "1tABKy8mRWnXy28UJd0TlLPPaOfqwDB_0",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1tABKy8mRWnXy28UJd0TlLPPaOfqwDB_0",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/backpack-consumer.kit.json"
+    },
+    {
+      "id": "kit_motion_fx",
+      "name": "Motion & Visual FX Pack",
+      "category": "Visual Effects",
+      "driveFileId": "1mpc8HR_e-NFhu4_uBmGe-kG7MV8JmNBV",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1mpc8HR_e-NFhu4_uBmGe-kG7MV8JmNBV",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/motion-fx-pack.kit.json"
+    },
+    {
+      "id": "kit_compose_cupertino",
+      "name": "Compose Cupertino (Canvas)",
+      "category": "Platform Canvas Kit",
+      "driveFileId": "11mJNnNz2em8uOQTodRUlZRSrxH3XrLju",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=11mJNnNz2em8uOQTodRUlZRSrxH3XrLju",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/compose-cupertino.kit.json"
+    },
+    {
+      "id": "kit_compose_unstyled",
+      "name": "Compose Unstyled 2.11",
+      "category": "Headless Primitives",
+      "driveFileId": "16Ugokmd_dUiZ_zBGi30i4BczaMm6bZPN",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=16Ugokmd_dUiZ_zBGi30i4BczaMm6bZPN",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/compose-unstyled.kit.json"
+    },
+    {
+      "id": "kit_fluent_2",
+      "name": "Microsoft Fluent 2",
+      "category": "Design System",
+      "driveFileId": "1mZJ_rsg8ydcYQWg8E8R5jljQIOmYqQTd",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1mZJ_rsg8ydcYQWg8E8R5jljQIOmYqQTd",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/fluent-2.kit.json"
+    },
+    {
+      "id": "kit_jetbrains_jewel",
+      "name": "JetBrains Jewel (IntUI)",
+      "category": "Developer UI",
+      "driveFileId": "1uvh6QAyMose-uabzW2W6ZRFh8PwGMQ-p",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1uvh6QAyMose-uabzW2W6ZRFh8PwGMQ-p",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/jetbrains-jewel.kit.json"
+    },
+    {
+      "id": "kit_kiwi_orbit",
+      "name": "Kiwi.com Orbit",
+      "category": "Consumer Travel",
+      "driveFileId": "1NfLX6TYe8H_lPQezUbjD7-S3bGb8XrIG",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1NfLX6TYe8H_lPQezUbjD7-S3bGb8XrIG",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/kiwi-orbit.kit.json"
+    },
+    {
+      "id": "kit_jetco_kmp",
+      "name": "JetCo Animated KMP",
+      "category": "Visual Effects",
+      "driveFileId": "1y2Dwe0ojod_TxUwiJJoXw35tESeNokEg",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1y2Dwe0ojod_TxUwiJJoXw35tESeNokEg",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/jetco-kmp.kit.json"
+    },
+    {
+      "id": "kit_teenage_eng",
+      "name": "Teenage Engineering",
+      "category": "Industrial Hardware",
+      "driveFileId": "1b2a2mHtKkdsKM1iF4ggmPHmt4FFmhJkQ",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1b2a2mHtKkdsKM1iF4ggmPHmt4FFmhJkQ",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/teenage-engineering.kit.json"
+    },
+    {
+      "id": "kit_nothing_os",
+      "name": "Nothing OS Dot Kit",
+      "category": "Minimalist Hardware",
+      "driveFileId": "1YkaY47Wj07iUAwS1i6NiQlZpGv5Y1x9n",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1YkaY47Wj07iUAwS1i6NiQlZpGv5Y1x9n",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/nothing-os.kit.json"
+    },
+    {
+      "id": "kit_gnome_libadwaita",
+      "name": "GNOME Libadwaita",
+      "category": "Desktop & Adaptive",
+      "driveFileId": "1dSTyTLz7ey1jt6z1tzIvpvpAJweWhA1W",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1dSTyTLz7ey1jt6z1tzIvpvpAJweWhA1W",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/gnome-libadwaita.kit.json"
+    },
+    {
+      "id": "kit_neo_brutalism",
+      "name": "Neo-Brutalism Bold",
+      "category": "Editorial & Brand",
+      "driveFileId": "18icJJ56uDdOLBdn-v9DoHZv1GDGTLZ0c",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=18icJJ56uDdOLBdn-v9DoHZv1GDGTLZ0c",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/neo-brutalism.kit.json"
+    },
+    {
+      "id": "kit_pro_charts_media",
+      "name": "Pro Charts, Audio & Gestures",
+      "category": "Interaction Pack",
+      "driveFileId": "1T1ffhQl8sSElay9oG2Znf6AaeMxb7bOK",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1T1ffhQl8sSElay9oG2Znf6AaeMxb7bOK",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/pro-charts-and-media.kit.json"
+    }
+  ]
+}

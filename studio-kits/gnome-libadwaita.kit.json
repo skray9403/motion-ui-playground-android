@@ -1,0 +1,62 @@
+{
+  "id": "kit_gnome_libadwaita",
+  "name": "GNOME Libadwaita",
+  "version": "1.6.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Desktop & Adaptive",
+  "description": "GTK4 / Libadwaita AdwHeaderBar, boxed preference lists, pill buttons, and calm neutral surfaces.",
+  "theme": {
+    "surfaceHex": "#1E1E1E",
+    "cardHex": "#2A2A2A",
+    "accentHex": "#3584E4",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#3D3D3D",
+    "textPrimaryHex": "#FFFFFF",
+    "textSecondaryHex": "#B0B0B0",
+    "cornerRadiusDp": 12,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 420.0,
+    "defaultDampingRatio": 0.88
+  },
+  "templates": [
+    {
+      "id": "tpl_adw_header",
+      "name": "AdwHeaderBar",
+      "type": "HEADER_BAR",
+      "title": "Preferences",
+      "subtitle": "Appearance \u00b7 Keyboard \u00b7 Sync",
+      "wDp": 312,
+      "hDp": 56,
+      "cornerRadiusDp": 12,
+      "fillHex": "#2A2A2A",
+      "strokeHex": "#3D3D3D",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_adw_row",
+      "name": "AdwSwitchRow",
+      "type": "TOGGLE_ROW",
+      "title": "High Contrast Borders",
+      "subtitle": "Boxed preference list item",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 12,
+      "fillHex": "#2A2A2A",
+      "strokeHex": "#3D3D3D",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_adw_pill",
+      "name": "Adw Pill Button",
+      "type": "ACTION_BUTTON",
+      "title": "Install Flatpak",
+      "subtitle": "Suggested action pill",
+      "wDp": 220,
+      "hDp": 48,
+      "cornerRadiusDp": 24,
+      "fillHex": "#3584E4",
+      "strokeHex": "#3584E4",
+      "strokeWidthDp": 0.0
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "kit_kiwi_orbit",
+  "name": "Kiwi.com Orbit",
+  "version": "1.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Consumer Travel",
+  "description": "High-clarity travel & booking components in Orbit Teal, clean legibility, and conversion-tuned cards.",
+  "theme": {
+    "surfaceHex": "#0E171D",
+    "cardHex": "#16242D",
+    "accentHex": "#00A58E",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#243A47",
+    "textPrimaryHex": "#EFF6F9",
+    "textSecondaryHex": "#9BB3C0",
+    "cornerRadiusDp": 12,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 400.0,
+    "defaultDampingRatio": 0.84
+  },
+  "templates": [
+    {
+      "id": "tpl_orbit_card",
+      "name": "Orbit Itinerary Card",
+      "type": "FEATURE_CARD",
+      "title": "DEL \u2192 NRT \u00b7 Non-stop",
+      "subtitle": "7h 45m \u00b7 Instant confirmation",
+      "wDp": 312,
+      "hDp": 120,
+      "cornerRadiusDp": 12,
+      "fillHex": "#16242D",
+      "strokeHex": "#243A47",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_orbit_cta",
+      "name": "Orbit Primary CTA",
+      "type": "ACTION_BUTTON",
+      "title": "Book Itinerary",
+      "subtitle": "Orbit Teal Conversion Button",
+      "wDp": 280,
+      "hDp": 52,
+      "cornerRadiusDp": 10,
+      "fillHex": "#00A58E",
+      "strokeHex": "#00A58E",
+      "strokeWidthDp": 0.0
+    },
+    {
+      "id": "tpl_orbit_chip",
+      "name": "Orbit Filter Pill",
+      "type": "PILL_CHIP",
+      "title": "Cabin Bag Included",
+      "subtitle": "Active filter",
+      "wDp": 176,
+      "hDp": 40,
+      "cornerRadiusDp": 20,
+      "fillHex": "#1E3A3A",
+      "strokeHex": "#00A58E",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

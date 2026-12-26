@@ -1,0 +1,75 @@
+{
+  "id": "kit_compose_cupertino",
+  "name": "Compose Cupertino (Canvas)",
+  "version": "2.3.1",
+  "author": "Motion Studio Drive Kits",
+  "category": "Platform Canvas Kit",
+  "description": "Apple HIG canvas-only components: frosted bars, inset grouped rows, elastic scrubbers, and sheets.",
+  "theme": {
+    "surfaceHex": "#000000",
+    "cardHex": "#1C1C1E",
+    "accentHex": "#0A84FF",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#38383A",
+    "textPrimaryHex": "#FFFFFF",
+    "textSecondaryHex": "#8E8E93",
+    "cornerRadiusDp": 16,
+    "borderWidthDp": 0.5,
+    "defaultStiffness": 400.0,
+    "defaultDampingRatio": 0.82
+  },
+  "templates": [
+    {
+      "id": "tpl_cup_header",
+      "name": "Large Title Nav Bar",
+      "type": "HEADER_BAR",
+      "title": "Library",
+      "subtitle": "Collapsing parallax title bar",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 14,
+      "fillHex": "#1C1C1E",
+      "strokeHex": "#38383A",
+      "strokeWidthDp": 0.5
+    },
+    {
+      "id": "tpl_cup_scrubber",
+      "name": "Elastic Pill Scrubber",
+      "type": "ELASTIC_SCRUBBER",
+      "title": "Now Playing Scrubber",
+      "subtitle": "Precision drag \u00b7 Expands on focus",
+      "wDp": 312,
+      "hDp": 56,
+      "cornerRadiusDp": 16,
+      "fillHex": "#1C1C1E",
+      "strokeHex": "#38383A",
+      "strokeWidthDp": 0.5
+    },
+    {
+      "id": "tpl_cup_swipe",
+      "name": "Cupertino Swipe Row",
+      "type": "SWIPE_ROW",
+      "title": "Play Next \u00b7 Midnight City",
+      "subtitle": "Swipe left to remove \u00b7 right to queue",
+      "wDp": 312,
+      "hDp": 68,
+      "cornerRadiusDp": 14,
+      "fillHex": "#1C1C1E",
+      "strokeHex": "#38383A",
+      "strokeWidthDp": 0.5
+    },
+    {
+      "id": "tpl_cup_sheet",
+      "name": "Peekable Detent Sheet",
+      "type": "MODAL_SHEET",
+      "title": "Audio Output & Spatial",
+      "subtitle": "Grabber detent \u00b7 Rubber-band overscroll",
+      "wDp": 312,
+      "hDp": 148,
+      "cornerRadiusDp": 24,
+      "fillHex": "#1C1C1E",
+      "strokeHex": "#38383A",
+      "strokeWidthDp": 0.5
+    }
+  ]
+}

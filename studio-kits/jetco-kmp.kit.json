@@ -1,0 +1,62 @@
+{
+  "id": "kit_jetco_kmp",
+  "name": "JetCo Animated KMP",
+  "version": "1.2.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Visual Effects",
+  "description": "Multiplatform animated Compose widgets: live charts, shimmering loaders, and fluid status cards.",
+  "theme": {
+    "surfaceHex": "#0B0F1A",
+    "cardHex": "#131B2E",
+    "accentHex": "#6366F1",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#263354",
+    "textPrimaryHex": "#F8FAFC",
+    "textSecondaryHex": "#94A3B8",
+    "cornerRadiusDp": 18,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 360.0,
+    "defaultDampingRatio": 0.75
+  },
+  "templates": [
+    {
+      "id": "tpl_jetco_chart",
+      "name": "JetCo Animated Chart",
+      "type": "CHART_CARD",
+      "title": "Active Sessions \u00b7 12.4K",
+      "subtitle": "Smooth bezier + live pulse",
+      "wDp": 312,
+      "hDp": 152,
+      "cornerRadiusDp": 18,
+      "fillHex": "#131B2E",
+      "strokeHex": "#263354",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_jetco_shimmer",
+      "name": "JetCo Shimmer Feed",
+      "type": "SHIMMER_SKELETON",
+      "title": "Loading Analytics...",
+      "subtitle": "Diagonal sweep shimmer",
+      "wDp": 312,
+      "hDp": 108,
+      "cornerRadiusDp": 16,
+      "fillHex": "#131B2E",
+      "strokeHex": "#263354",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_jetco_toast",
+      "name": "JetCo Action Toast",
+      "type": "SONNER_TOAST",
+      "title": "Deployment Healthy",
+      "subtitle": "All 6 regions green \u00b7 View logs",
+      "wDp": 312,
+      "hDp": 72,
+      "cornerRadiusDp": 16,
+      "fillHex": "#172038",
+      "strokeHex": "#6366F1",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

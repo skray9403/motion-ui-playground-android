@@ -1,0 +1,62 @@
+{
+  "id": "kit_teenage_eng",
+  "name": "Teenage Engineering",
+  "version": "1.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Industrial Hardware",
+  "description": "OP-1 / Field-inspired industrial matte surfaces, precision 1dp grid lines, and signal orange accents.",
+  "theme": {
+    "surfaceHex": "#1A1A1A",
+    "cardHex": "#242424",
+    "accentHex": "#FF5500",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#3A3A3A",
+    "textPrimaryHex": "#F2F2F2",
+    "textSecondaryHex": "#9A9A9A",
+    "cornerRadiusDp": 4,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 600.0,
+    "defaultDampingRatio": 0.9
+  },
+  "templates": [
+    {
+      "id": "tpl_te_scrubber",
+      "name": "OP-1 Tape Scrubber",
+      "type": "ELASTIC_SCRUBBER",
+      "title": "TAPE 04 \u00b7 128 BPM",
+      "subtitle": "Precision rotary scrub",
+      "wDp": 312,
+      "hDp": 58,
+      "cornerRadiusDp": 4,
+      "fillHex": "#242424",
+      "strokeHex": "#FF5500",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_te_media",
+      "name": "Field Recorder Deck",
+      "type": "MEDIA_PLAYER",
+      "title": "SYNTH ENGINE \u00b7 DRWAVE",
+      "subtitle": "48kHz / 24-bit \u00b7 REC READY",
+      "wDp": 312,
+      "hDp": 112,
+      "cornerRadiusDp": 4,
+      "fillHex": "#242424",
+      "strokeHex": "#3A3A3A",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_te_btn",
+      "name": "Signal Orange Key",
+      "type": "ACTION_BUTTON",
+      "title": "\u25cf RECORD SAMPLE",
+      "subtitle": "Tactile mechanical detent",
+      "wDp": 240,
+      "hDp": 48,
+      "cornerRadiusDp": 4,
+      "fillHex": "#FF5500",
+      "strokeHex": "#FF5500",
+      "strokeWidthDp": 0.0
+    }
+  ]
+}

@@ -7,6 +7,15 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.motionui.playground.data.DriveKitRepository
+import com.motionui.playground.data.ProjectPersistenceRepository
+import com.motionui.playground.model.AnchorSlot
+import com.motionui.playground.model.AxisSizing
+import com.motionui.playground.model.DeviceFramePreset
+import com.motionui.playground.model.LayoutMode
+import com.motionui.playground.model.MotionPresetId
+import com.motionui.playground.model.SpacingGuide
+import com.motionui.playground.model.StudioPaletteId
+import com.motionui.playground.model.StudioProjectRecord
 import com.motionui.playground.model.DriveDesignKit
 import com.motionui.playground.model.DriveKitTemplate
 import com.motionui.playground.model.DriveUrlUtils
@@ -51,7 +60,15 @@ data class PlaygroundUiState(
     val disabledDriveKitIds: Set<String> = emptySet(),
     val driveManifestUrl: String = DriveKitRepository.DEFAULT_DRIVE_MANIFEST_URL,
     val isSyncingDriveKits: Boolean = false,
-    val driveSyncStatus: String = ""
+    val driveSyncStatus: String = "",
+    val projectName: String = "Pulse Fintech Flow",
+    val projects: List<StudioProjectRecord> = emptyList(),
+    val activeProjectId: String = "proj_default",
+    val paletteId: StudioPaletteId = StudioPaletteId.IRIS,
+    val isDarkMode: Boolean = true,
+    val activeSpacingGuides: List<SpacingGuide> = emptyList(),
+    val statusToast: String = "",
+    val optionalGeminiApiKey: String = ""
 ) {
     val activePage: DesignPage
         get() = pages.firstOrNull { it.id == activePageId } ?: pages.first()
@@ -332,13 +349,6 @@ class PlaygroundViewModel : ViewModel() {
                 ElementType.ICON_BADGE -> "★"
                 ElementType.CHAT_BUBBLE -> "Smooth 120Hz spring!"
                 ElementType.MEDIA_PLAYER -> "Midnight City"
-                ElementType.SHIMMER_SKELETON -> "Loading Skeleton"
-                ElementType.FROSTED_GLASS_CARD -> "Frosted Surface"
-                ElementType.SONNER_TOAST -> "Saved to Cloud"
-                ElementType.ELASTIC_SCRUBBER -> "Playback Scrubber"
-                ElementType.CHART_CARD -> "Frame Metrics"
-                ElementType.SWIPE_ROW -> "Swipe Action Row"
-                ElementType.FLOATING_TAB_BAR -> "Home · Explore · Library"
             },
             subtitle = when (type) {
                 ElementType.FRAME_CONTAINER -> "Auto-grouped surface"
@@ -394,12 +404,13 @@ class PlaygroundViewModel : ViewModel() {
                 if (it.id == nodeId) it.copy(xDp = snap.snappedX, yDp = snap.snappedY) else it
             }
         }
-        uiState = uiState.copy(activeGuides = snap.guides, draggingNodeId = nodeId)
+        uiState = uiState.copy(activeGuides = snap.guides, activeSpacingGuides = snap.spacingGuides, draggingNodeId = nodeId)
     }
 
     fun finishDrag() {
         dragSnapshotTaken = false
-        uiState = uiState.copy(activeGuides = emptyList(), draggingNodeId = null)
+        uiState = uiState.copy(activeGuides = emptyList(), activeSpacingGuides = emptyList(), draggingNodeId = null)
+        autoSaveIfReady()
     }
 
     fun resizeNode(nodeId: String, deltaWdp: Float, deltaHdp: Float) {
@@ -624,7 +635,7 @@ class PlaygroundViewModel : ViewModel() {
     }
 
     fun addNodeFromDriveTemplate(kit: DriveDesignKit, template: DriveKitTemplate) {
-        pushHistory()
+        pushUndo()
         val screen = uiState.activeScreen
         val type = DriveUrlUtils.resolveElementType(template.type)
         val topZ = (screen.nodes.maxOfOrNull { it.zIndex } ?: 0) + 1
@@ -643,7 +654,7 @@ class PlaygroundViewModel : ViewModel() {
             widthDp = template.wDp.coerceIn(48f, uiState.canvasWidthDp - 16f),
             heightDp = template.hDp.coerceIn(36f, uiState.canvasHeightDp - 32f),
             zIndex = topZ,
-            cornerRadiusOverrideDp = template.cornerRadiusDp.toFloat(),
+            cornerRadiusDp = template.cornerRadiusDp,
             fillHex = template.fillHex.ifBlank { kit.theme.cardHex },
             strokeHex = template.strokeHex.ifBlank { kit.theme.borderHex },
             strokeWidthDp = template.strokeWidthDp,
@@ -655,25 +666,27 @@ class PlaygroundViewModel : ViewModel() {
                 delayMs = (count % 4) * 35
             )
         )
-        mutateActiveNodes { nodes -> nodes + newNode }
+        updateActiveScreen { s -> s.copy(nodes = s.nodes + newNode) }
         uiState = uiState.copy(selectedNodeId = newNode.id)
     }
 
     fun applyDriveKitThemeToActiveArtboard(kit: DriveDesignKit) {
-        pushHistory()
-        mutateActiveNodes { nodes ->
-            nodes.map { node ->
-                node.copy(
-                    fillHex = kit.theme.cardHex,
-                    strokeHex = kit.theme.borderHex,
-                    strokeWidthDp = kit.theme.borderWidthDp,
-                    cornerRadiusOverrideDp = kit.theme.cornerRadiusDp.toFloat(),
-                    spring = node.spring.copy(
-                        stiffness = kit.theme.defaultStiffness,
-                        dampingRatio = kit.theme.defaultDampingRatio
+        pushUndo()
+        updateActiveScreen { screen ->
+            screen.copy(
+                nodes = screen.nodes.map { node ->
+                    node.copy(
+                        fillHex = kit.theme.cardHex,
+                        strokeHex = kit.theme.borderHex,
+                        strokeWidthDp = kit.theme.borderWidthDp,
+                        cornerRadiusDp = kit.theme.cornerRadiusDp,
+                        spring = node.spring.copy(
+                            stiffness = kit.theme.defaultStiffness,
+                            dampingRatio = kit.theme.defaultDampingRatio
+                        )
                     )
-                )
-            }
+                }
+            )
         }
         uiState = uiState.copy(
             driveSyncStatus = "Applied '${kit.name}' tokens to ${uiState.activeScreen.name}.",
@@ -681,7 +694,358 @@ class PlaygroundViewModel : ViewModel() {
         )
     }
 
+    private var appContextRef: Context? = null
+
+    private fun autoSaveIfReady() {
+        val ctx = appContextRef ?: return
+        val currentRecord = StudioProjectRecord(
+            id = uiState.activeProjectId,
+            name = uiState.projectName,
+            updatedAt = "Just now",
+            pages = uiState.pages,
+            activePageId = uiState.activePageId,
+            activeScreenId = uiState.activeScreenId
+        )
+        val updatedList = if (uiState.projects.any { it.id == currentRecord.id }) {
+            uiState.projects.map { if (it.id == currentRecord.id) currentRecord else it }
+        } else {
+            listOf(currentRecord) + uiState.projects
+        }
+        uiState = uiState.copy(projects = updatedList)
+        ProjectPersistenceRepository.saveProjects(ctx, updatedList)
+    }
+
+    fun initStudioStorage(context: Context) {
+        if (appContextRef == null) {
+            appContextRef = context.applicationContext
+            val saved = ProjectPersistenceRepository.loadProjects(context)
+            val savedKey = ProjectPersistenceRepository.loadOptionalGeminiApiKey(context)
+            if (saved.isNotEmpty()) {
+                val first = saved.first()
+                val firstPage = first.pages.firstOrNull()
+                val firstScreen = firstPage?.screens?.firstOrNull()
+                if (firstPage != null && firstScreen != null) {
+                    val frame = firstScreen.deviceFrame
+                    uiState = uiState.copy(
+                        projects = saved,
+                        activeProjectId = first.id,
+                        projectName = first.name,
+                        pages = first.pages,
+                        activePageId = first.activePageId.ifBlank { firstPage.id },
+                        activeScreenId = first.activeScreenId.ifBlank { firstScreen.id },
+                        canvasWidthDp = frame.widthDp,
+                        canvasHeightDp = frame.heightDp,
+                        optionalGeminiApiKey = savedKey
+                    )
+                } else {
+                    uiState = uiState.copy(projects = saved, optionalGeminiApiKey = savedKey)
+                }
+            } else {
+                val starterA = buildInitialState(StarterTemplate.MOBILE_CHAT)
+                val starterB = buildInitialState(StarterTemplate.MUSIC_PLAYER)
+                val initialProjects = listOf(
+                    StudioProjectRecord(
+                        id = "proj_pulse",
+                        name = "Pulse Fintech Flow",
+                        updatedAt = "Just now",
+                        pages = starterA.pages,
+                        activePageId = starterA.activePageId,
+                        activeScreenId = starterA.activeScreenId
+                    ),
+                    StudioProjectRecord(
+                        id = "proj_nova",
+                        name = "Nova Audio Player",
+                        updatedAt = "2h ago",
+                        pages = starterB.pages,
+                        activePageId = starterB.activePageId,
+                        activeScreenId = starterB.activeScreenId
+                    )
+                )
+                uiState = uiState.copy(
+                    projects = initialProjects,
+                    activeProjectId = "proj_pulse",
+                    projectName = "Pulse Fintech Flow",
+                    optionalGeminiApiKey = savedKey
+                )
+                ProjectPersistenceRepository.saveProjects(context, initialProjects)
+            }
+        }
+        initDriveKits(context)
+    }
+
+    fun clearStatusToast() {
+        uiState = uiState.copy(statusToast = "")
+    }
+
+    fun cyclePalette() {
+        val entries = StudioPaletteId.entries
+        val next = entries[(entries.indexOf(uiState.paletteId) + 1) % entries.size]
+        uiState = uiState.copy(paletteId = next, statusToast = "Palette: ${next.displayName}")
+    }
+
+    fun toggleDarkMode() {
+        val next = !uiState.isDarkMode
+        uiState = uiState.copy(isDarkMode = next, statusToast = if (next) "Dark mode" else "Light mode")
+    }
+
+    fun openProject(projectId: String) {
+        val rec = uiState.projects.firstOrNull { it.id == projectId } ?: return
+        val page = rec.pages.firstOrNull { it.id == rec.activePageId } ?: rec.pages.firstOrNull() ?: return
+        val screen = page.screens.firstOrNull { it.id == rec.activeScreenId } ?: page.screens.firstOrNull() ?: return
+        undoStack.clear()
+        redoStack.clear()
+        uiState = uiState.copy(
+            activeProjectId = rec.id,
+            projectName = rec.name,
+            pages = rec.pages,
+            activePageId = page.id,
+            activeScreenId = screen.id,
+            selectedNodeId = null,
+            canvasWidthDp = screen.deviceFrame.widthDp,
+            canvasHeightDp = screen.deviceFrame.heightDp,
+            canUndo = false,
+            canRedo = false
+        )
+    }
+
+    fun createNewProject(name: String = "Untitled Design", template: StarterTemplate = StarterTemplate.BLANK_CANVAS): String {
+        val built = buildInitialState(template)
+        val newId = "proj_${uid()}"
+        val rec = StudioProjectRecord(
+            id = newId,
+            name = name,
+            updatedAt = "Just now",
+            pages = built.pages,
+            activePageId = built.activePageId,
+            activeScreenId = built.activeScreenId
+        )
+        uiState = uiState.copy(
+            projects = listOf(rec) + uiState.projects,
+            activeProjectId = newId,
+            projectName = name,
+            pages = built.pages,
+            activePageId = built.activePageId,
+            activeScreenId = built.activeScreenId,
+            selectedNodeId = null,
+            canvasWidthDp = built.canvasWidthDp,
+            canvasHeightDp = built.canvasHeightDp,
+            statusToast = "Created $name"
+        )
+        autoSaveIfReady()
+        return newId
+    }
+
+    fun renameActiveProject(newName: String) {
+        uiState = uiState.copy(projectName = newName)
+        autoSaveIfReady()
+    }
+
+    fun setActiveDeviceFrame(frame: DeviceFramePreset) {
+        pushHistory()
+        mutateActiveScreen { screen ->
+            val updatedNodes = screen.nodes.map { node ->
+                if (node.anchorSlot != AnchorSlot.NONE) {
+                    val rect = CanvasSnapEngine.resolveAnchorRect(
+                        slot = node.anchorSlot,
+                        canvasW = frame.widthDp,
+                        canvasH = frame.heightDp,
+                        nodeW = node.widthDp,
+                        nodeH = node.heightDp,
+                        existingNodes = screen.nodes.filter { it.id != node.id },
+                        isDesktopOrTablet = frame.isDesktopOrTablet
+                    )
+                    node.copy(xDp = rect.xDp, yDp = rect.yDp, widthDp = rect.widthDp, heightDp = rect.heightDp)
+                } else node
+            }
+            screen.copy(deviceFrame = frame, nodes = updatedNodes)
+        }
+        uiState = uiState.copy(
+            canvasWidthDp = frame.widthDp,
+            canvasHeightDp = frame.heightDp,
+            statusToast = "${frame.label} (${frame.widthDp.toInt()}×${frame.heightDp.toInt()}dp)"
+        )
+        autoSaveIfReady()
+    }
+
+    fun setActiveLayoutMode(mode: LayoutMode) {
+        pushHistory()
+        mutateActiveScreen { it.copy(layoutMode = mode) }
+        uiState = uiState.copy(statusToast = "Layout: ${mode.label}")
+        autoSaveIfReady()
+    }
+
+    fun addAnchoredNode(slot: AnchorSlot) {
+        pushHistory()
+        val screen = uiState.activeScreen
+        val type = when (slot) {
+            AnchorSlot.TOP_BAR -> ElementType.HEADER_BAR
+            AnchorSlot.BOTTOM_NAV -> ElementType.TAB_BAR
+            AnchorSlot.BOTTOM_RIGHT_FAB -> ElementType.FLOATING_FAB
+            AnchorSlot.LEFT_RAIL -> ElementType.TAB_BAR
+            AnchorSlot.FLOATING_BOTTOM -> ElementType.FLOATING_TAB_BAR
+            AnchorSlot.NONE -> ElementType.FEATURE_CARD
+        }
+        val title = when (slot) {
+            AnchorSlot.TOP_BAR -> screen.name
+            AnchorSlot.BOTTOM_NAV -> "Home · Search · Library"
+            AnchorSlot.BOTTOM_RIGHT_FAB -> "+"
+            AnchorSlot.LEFT_RAIL -> "Nav Rail"
+            AnchorSlot.FLOATING_BOTTOM -> "Design · Motion · Preview"
+            AnchorSlot.NONE -> type.label
+        }
+        val rect = CanvasSnapEngine.resolveAnchorRect(
+            slot = slot,
+            canvasW = uiState.canvasWidthDp,
+            canvasH = uiState.canvasHeightDp,
+            nodeW = type.defaultW,
+            nodeH = type.defaultH,
+            existingNodes = screen.nodes,
+            isDesktopOrTablet = screen.deviceFrame.isDesktopOrTablet
+        )
+        val node = CanvasNode(
+            id = "n_${uid()}",
+            type = type,
+            layerName = "${slot.shortLabel} (${type.code})",
+            title = title,
+            subtitle = if (slot == AnchorSlot.TOP_BAR) "Anchored Top Bar" else "",
+            xDp = rect.xDp,
+            yDp = rect.yDp,
+            widthDp = rect.widthDp,
+            heightDp = rect.heightDp,
+            widthSizing = if (slot == AnchorSlot.TOP_BAR || slot == AnchorSlot.BOTTOM_NAV) AxisSizing.FILL else AxisSizing.FIXED,
+            anchorSlot = slot,
+            zIndex = (screen.nodes.maxOfOrNull { it.zIndex } ?: 0) + 1
+        )
+        mutateActiveNodes { it + node }
+        uiState = uiState.copy(selectedNodeId = node.id, statusToast = "Anchored ${slot.shortLabel}")
+        autoSaveIfReady()
+    }
+
+    fun setNodeAnchorSlot(nodeId: String, slot: AnchorSlot) {
+        val screen = uiState.activeScreen
+        val target = screen.nodes.firstOrNull { it.id == nodeId } ?: return
+        pushHistory()
+        val rect = CanvasSnapEngine.resolveAnchorRect(
+            slot = slot,
+            canvasW = uiState.canvasWidthDp,
+            canvasH = uiState.canvasHeightDp,
+            nodeW = target.widthDp,
+            nodeH = target.heightDp,
+            existingNodes = screen.nodes.filter { it.id != nodeId },
+            isDesktopOrTablet = screen.deviceFrame.isDesktopOrTablet
+        )
+        mutateActiveNodes { list ->
+            list.map {
+                if (it.id == nodeId) it.copy(
+                    anchorSlot = slot,
+                    xDp = rect.xDp,
+                    yDp = rect.yDp,
+                    widthDp = rect.widthDp,
+                    heightDp = rect.heightDp
+                ) else it
+            }
+        }
+        autoSaveIfReady()
+    }
+
+    fun nudgeSelectedNode(dxDp: Float, dyDp: Float) {
+        val id = uiState.selectedNodeId ?: return
+        moveNode(id, dxDp, dyDp)
+        finishDrag()
+    }
+
+    fun applyMotionPresetToSelected(preset: MotionPresetId, stiffness: Float, damping: Float) {
+        val id = uiState.selectedNodeId ?: return
+        updateNode(id, recordHistory = true) {
+            it.copy(
+                motionPresetId = preset,
+                enterTransition = preset.transitionPreset,
+                spring = it.spring.copy(stiffness = stiffness, dampingRatio = damping)
+            )
+        }
+        uiState = uiState.copy(statusToast = "Applied [${preset.code}] ${preset.label}")
+        autoSaveIfReady()
+    }
+
+    fun importMockupFromJson(rawJson: String): Boolean {
+        val parsed = ProjectPersistenceRepository.parseMockupJson(rawJson)
+        return parsed.fold(
+            onSuccess = { snap ->
+                val newId = "proj_${uid()}"
+                val firstPage = snap.pages.firstOrNull { it.id == snap.activePageId } ?: snap.pages.firstOrNull() ?: return false
+                val firstScreen = firstPage.screens.firstOrNull { it.id == snap.activeScreenId } ?: firstPage.screens.firstOrNull() ?: return false
+                val rec = StudioProjectRecord(
+                    id = newId,
+                    name = snap.projectName.ifBlank { "Imported Mockup" },
+                    updatedAt = "Just now",
+                    pages = snap.pages,
+                    activePageId = firstPage.id,
+                    activeScreenId = firstScreen.id
+                )
+                uiState = uiState.copy(
+                    projects = listOf(rec) + uiState.projects,
+                    activeProjectId = newId,
+                    projectName = rec.name,
+                    paletteId = snap.paletteId,
+                    isDarkMode = snap.isDarkMode,
+                    pages = snap.pages,
+                    activePageId = firstPage.id,
+                    activeScreenId = firstScreen.id,
+                    selectedNodeId = null,
+                    canvasWidthDp = snap.canvasWidthDp,
+                    canvasHeightDp = snap.canvasHeightDp,
+                    statusToast = "Imported ${rec.name} (${snap.pages.sumOf { it.screens.size }} screens)"
+                )
+                autoSaveIfReady()
+                true
+            },
+            onFailure = { err ->
+                uiState = uiState.copy(statusToast = "Mockup import failed: ${err.message?.take(60) ?: "Invalid JSON"}")
+                false
+            }
+        )
+    }
+
+    fun importMockupFromDriveUrl(urlOrId: String) {
+        if (urlOrId.isBlank()) return
+        uiState = uiState.copy(statusToast = "Fetching mockup from Google Drive...")
+        viewModelScope.launch {
+            val res = ProjectPersistenceRepository.fetchMockupFromDriveUrl(urlOrId)
+            res.fold(
+                onSuccess = { snap ->
+                    importMockupFromJson(com.motionui.playground.engine.ExportGenerator.toJson(snap))
+                },
+                onFailure = { err ->
+                    uiState = uiState.copy(statusToast = "Drive mockup fetch failed: ${err.message?.take(55) ?: "Check sharing"}")
+                }
+            )
+        }
+    }
+
+    fun saveOptionalGeminiApiKey(context: Context, key: String) {
+        ProjectPersistenceRepository.saveOptionalGeminiApiKey(context, key)
+        uiState = uiState.copy(
+            optionalGeminiApiKey = key.trim(),
+            statusToast = if (key.isBlank()) "Gemini API key cleared" else "Gemini API key saved locally"
+        )
+    }
+
+    private fun mutateActiveScreen(transform: (PlaygroundScreenModel) -> PlaygroundScreenModel) {
+        val updatedPages = uiState.pages.map { page ->
+            if (page.id != uiState.activePageId) page
+            else page.copy(
+                screens = page.screens.map { scr ->
+                    if (scr.id != uiState.activeScreenId) scr else transform(scr)
+                }
+            )
+        }
+        uiState = uiState.copy(pages = updatedPages)
+    }
+
     fun exportSnapshot(): PlaygroundSnapshot = PlaygroundSnapshot(
+        projectName = uiState.projectName,
+        paletteId = uiState.paletteId,
+        isDarkMode = uiState.isDarkMode,
         activePageId = uiState.activePageId,
         activeScreenId = uiState.activeScreenId,
         speedMultiplier = uiState.speedMultiplier,

@@ -1,0 +1,62 @@
+{
+  "id": "kit_compose_unstyled",
+  "name": "Compose Unstyled 2.11",
+  "version": "2.11.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Headless Primitives",
+  "description": "Zero-opinion accessible headless primitives for custom brand systems with clean keyboard & focus rings.",
+  "theme": {
+    "surfaceHex": "#0F1115",
+    "cardHex": "#171A21",
+    "accentHex": "#38BDF8",
+    "onAccentHex": "#082F49",
+    "borderHex": "#2A303C",
+    "textPrimaryHex": "#F1F5F9",
+    "textSecondaryHex": "#94A3B8",
+    "cornerRadiusDp": 10,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 460.0,
+    "defaultDampingRatio": 0.88
+  },
+  "templates": [
+    {
+      "id": "tpl_unstyled_input",
+      "name": "Headless TextField",
+      "type": "INPUT_FIELD",
+      "title": "Workspace slug",
+      "subtitle": "focus-visible ring \u00b7 ARIA semantics",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 10,
+      "fillHex": "#171A21",
+      "strokeHex": "#38BDF8",
+      "strokeWidthDp": 1.5
+    },
+    {
+      "id": "tpl_unstyled_toggle",
+      "name": "Headless Switch Row",
+      "type": "TOGGLE_ROW",
+      "title": "Reduced motion mode",
+      "subtitle": "Unstyled accessible toggle primitive",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 10,
+      "fillHex": "#171A21",
+      "strokeHex": "#2A303C",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_unstyled_sheet",
+      "name": "Unstyled Modal Sheet",
+      "type": "MODAL_SHEET",
+      "title": "Custom Brand Bottom Sheet",
+      "subtitle": "Drag-to-dismiss \u00b7 Custom scrim & detents",
+      "wDp": 312,
+      "hDp": 144,
+      "cornerRadiusDp": 18,
+      "fillHex": "#171A21",
+      "strokeHex": "#2A303C",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

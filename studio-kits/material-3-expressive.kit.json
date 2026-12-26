@@ -1,0 +1,75 @@
+{
+  "id": "kit_m3_expressive",
+  "name": "Material 3 Expressive",
+  "version": "1.5.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Design System",
+  "description": "Google M3E 1.5.0 tonal surfaces, expressive springs, FloatingToolbar, SplitButton, and morphing shapes.",
+  "theme": {
+    "surfaceHex": "#141218",
+    "cardHex": "#211F26",
+    "accentHex": "#D0BCFF",
+    "onAccentHex": "#381E72",
+    "borderHex": "#49454F",
+    "textPrimaryHex": "#E6E0E9",
+    "textSecondaryHex": "#CAC4D0",
+    "cornerRadiusDp": 28,
+    "borderWidthDp": 0.0,
+    "defaultStiffness": 380.0,
+    "defaultDampingRatio": 0.72
+  },
+  "templates": [
+    {
+      "id": "tpl_m3e_floating_toolbar",
+      "name": "Horizontal Floating Toolbar",
+      "type": "FLOATING_TAB_BAR",
+      "title": "Design \u00b7 Motion \u00b7 Preview \u00b7 Export",
+      "subtitle": "M3E 1.5.0 Spatial Spring",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 32,
+      "fillHex": "#2B2930",
+      "strokeHex": "#49454F",
+      "strokeWidthDp": 0.5
+    },
+    {
+      "id": "tpl_m3e_split_button",
+      "name": "M3E Split Action Button",
+      "type": "ACTION_BUTTON",
+      "title": "Publish Prototype \u25be",
+      "subtitle": "Expressive Shape Morph",
+      "wDp": 260,
+      "hDp": 56,
+      "cornerRadiusDp": 28,
+      "fillHex": "#D0BCFF",
+      "strokeHex": "#D0BCFF",
+      "strokeWidthDp": 0.0
+    },
+    {
+      "id": "tpl_m3e_hero",
+      "name": "M3E Tonal Hero Card",
+      "type": "HERO_CARD",
+      "title": "Expressive Motion Scheme",
+      "subtitle": "Spatial spring 380 / 0.72 \u00b7 Tonal elevation",
+      "wDp": 312,
+      "hDp": 144,
+      "cornerRadiusDp": 28,
+      "fillHex": "#2B2930",
+      "strokeHex": "#49454F",
+      "strokeWidthDp": 0.0
+    },
+    {
+      "id": "tpl_m3e_fab",
+      "name": "FAB Menu Trigger",
+      "type": "FLOATING_FAB",
+      "title": "+ New",
+      "subtitle": "Expandable FAB Menu",
+      "wDp": 132,
+      "hDp": 56,
+      "cornerRadiusDp": 20,
+      "fillHex": "#EADDFF",
+      "strokeHex": "#D0BCFF",
+      "strokeWidthDp": 0.0
+    }
+  ]
+}

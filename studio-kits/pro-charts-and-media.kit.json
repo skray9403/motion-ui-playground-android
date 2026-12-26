@@ -1,0 +1,75 @@
+{
+  "id": "kit_pro_charts_media",
+  "name": "Pro Charts, Audio & Gestures",
+  "version": "1.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Interaction Pack",
+  "description": "All 7 v3 Pro native blocks in one kit: Vico Charts, Sonner Toast, Elastic Scrubber, FloatingTabBar, SwipeRow, Haze Glass & Shimmer.",
+  "theme": {
+    "surfaceHex": "#0E1016",
+    "cardHex": "#171B26",
+    "accentHex": "#A78BFA",
+    "onAccentHex": "#1E1033",
+    "borderHex": "#2C3347",
+    "textPrimaryHex": "#F3F4F6",
+    "textSecondaryHex": "#9CA3AF",
+    "cornerRadiusDp": 20,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 390.0,
+    "defaultDampingRatio": 0.78
+  },
+  "templates": [
+    {
+      "id": "tpl_pro_chart",
+      "name": "Vico Live Sparkline Card",
+      "type": "CHART_CARD",
+      "title": "Conversion \u00b7 6.84%",
+      "subtitle": "Vico Compose \u00b7 +1.4% WoW",
+      "wDp": 312,
+      "hDp": 148,
+      "cornerRadiusDp": 20,
+      "fillHex": "#171B26",
+      "strokeHex": "#2C3347",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_pro_scrubber",
+      "name": "CompactSlider Elastic Scrubber",
+      "type": "ELASTIC_SCRUBBER",
+      "title": "01:42 / 03:58 \u00b7 Precision",
+      "subtitle": "Perpendicular fine scrubbing",
+      "wDp": 312,
+      "hDp": 58,
+      "cornerRadiusDp": 18,
+      "fillHex": "#171B26",
+      "strokeHex": "#2C3347",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_pro_swipe",
+      "name": "Swipe Action Queue Row",
+      "type": "SWIPE_ROW",
+      "title": "Starboy \u00b7 The Weeknd",
+      "subtitle": "Swipe right Play Next \u00b7 left Remove",
+      "wDp": 312,
+      "hDp": 68,
+      "cornerRadiusDp": 16,
+      "fillHex": "#171B26",
+      "strokeHex": "#2C3347",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_pro_tabbar",
+      "name": "Floating MiniPlayer Tab Bar",
+      "type": "FLOATING_TAB_BAR",
+      "title": "Listen \u00b7 Browse \u00b7 Radio \u00b7 Search",
+      "subtitle": "compose-floating-tab-bar 1.1.0",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 32,
+      "fillHex": "#1E2333",
+      "strokeHex": "#3B435E",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}
