@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "motion-studio-kit-manifest-v1",
+  "updatedAt": "2026-12-26T20:06:00+05:30",
+  "driveFolderUrl": "https://drive.google.com/drive/folders/1YFQGmSXry4SapeExm6fFqQNRZoflZ8Ir",
+  "kits": [
+    {
+      "id": "kit_shadcn_ui",
+      "name": "shadcn/ui Kit",
+      "category": "Design System",
+      "driveFileId": "1nItu16gXLvEDpnr4enuy56X63CpNHuah",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1nItu16gXLvEDpnr4enuy56X63CpNHuah",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/shadcn-ui.kit.json"
+    },
+    {
+      "id": "kit_carbon_v11",
+      "name": "IBM Carbon v11 Kit",
+      "category": "Enterprise System",
+      "driveFileId": "1cWXNdrQZe5sXT_mcgp2UGFBWaNU_7s9l",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1cWXNdrQZe5sXT_mcgp2UGFBWaNU_7s9l",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/carbon-v11.kit.json"
+    },
+    {
+      "id": "kit_backpack",
+      "name": "Skyscanner Backpack Kit",
+      "category": "Consumer Travel",
+      "driveFileId": "1tABKy8mRWnXy28UJd0TlLPPaOfqwDB_0",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1tABKy8mRWnXy28UJd0TlLPPaOfqwDB_0",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/backpack-consumer.kit.json"
+    },
+    {
+      "id": "kit_motion_fx",
+      "name": "Motion & Visual FX Pack",
+      "category": "Visual Effects",
+      "driveFileId": "1mpc8HR_e-NFhu4_uBmGe-kG7MV8JmNBV",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=1mpc8HR_e-NFhu4_uBmGe-kG7MV8JmNBV",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/motion-fx-pack.kit.json"
+    }
+  ]
+}

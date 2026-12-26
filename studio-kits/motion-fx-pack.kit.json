@@ -1,0 +1,75 @@
+{
+  "id": "kit_motion_fx",
+  "name": "Motion & Visual FX Pack",
+  "version": "1.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Visual Effects",
+  "description": "Animated shimmer skeletons, frosted blur surfaces, elastic precision scrubbers, and floating tab bars.",
+  "theme": {
+    "surfaceHex": "#0D1016",
+    "cardHex": "#1B1F29",
+    "accentHex": "#A8C7FA",
+    "onAccentHex": "#062E6F",
+    "borderHex": "#313847",
+    "textPrimaryHex": "#E5E9F2",
+    "textSecondaryHex": "#9AA3B5",
+    "cornerRadiusDp": 24,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 280.0,
+    "defaultDampingRatio": 0.72
+  },
+  "templates": [
+    {
+      "id": "tpl_fx_shimmer",
+      "name": "Shimmer Loading Skeleton",
+      "type": "SHIMMER_SKELETON",
+      "title": "Loading feed item...",
+      "subtitle": "120Hz animated sweep",
+      "wDp": 312,
+      "hDp": 96,
+      "cornerRadiusDp": 20,
+      "fillHex": "#1B1F29",
+      "strokeHex": "#313847",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_fx_frost",
+      "name": "Frosted Blur Surface",
+      "type": "FROSTED_GLASS_CARD",
+      "title": "Progressive Blur Card",
+      "subtitle": "Frosted canvas layer surface",
+      "wDp": 312,
+      "hDp": 110,
+      "cornerRadiusDp": 24,
+      "fillHex": "#242A37",
+      "strokeHex": "#A8C7FA",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_fx_scrubber",
+      "name": "Elastic Pill Scrubber",
+      "type": "ELASTIC_SCRUBBER",
+      "title": "Timeline Scrub",
+      "subtitle": "01:24 / 03:45 \u00b7 Precision drag",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 999,
+      "fillHex": "#1B1F29",
+      "strokeHex": "#313847",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_fx_tabbar",
+      "name": "Floating Tab Bar + Mini Player",
+      "type": "FLOATING_TAB_BAR",
+      "title": "Now Playing \u00b7 Midnight",
+      "subtitle": "Home \u00b7 Search \u00b7 Library",
+      "wDp": 312,
+      "hDp": 68,
+      "cornerRadiusDp": 999,
+      "fillHex": "#1B1F29",
+      "strokeHex": "#313847",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

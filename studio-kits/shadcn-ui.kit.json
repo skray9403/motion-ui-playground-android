@@ -1,0 +1,62 @@
+{
+  "id": "kit_shadcn_ui",
+  "name": "shadcn/ui Kit",
+  "version": "1.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Design System",
+  "description": "Zinc/Slate minimalist dark tokens, crisp 1dp borders, stacked Sonner toasts, and bento cards.",
+  "theme": {
+    "surfaceHex": "#09090B",
+    "cardHex": "#18181B",
+    "accentHex": "#FAFAFA",
+    "onAccentHex": "#09090B",
+    "borderHex": "#27272A",
+    "textPrimaryHex": "#FAFAFA",
+    "textSecondaryHex": "#A1A1AA",
+    "cornerRadiusDp": 12,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 420.0,
+    "defaultDampingRatio": 0.85
+  },
+  "templates": [
+    {
+      "id": "tpl_shadcn_command",
+      "name": "Command Palette Card",
+      "type": "SEARCH_BAR",
+      "title": "Type a command or search...",
+      "subtitle": "\u2318K \u00b7 Actions, Pages, Layers",
+      "wDp": 312,
+      "hDp": 64,
+      "cornerRadiusDp": 12,
+      "fillHex": "#18181B",
+      "strokeHex": "#27272A",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_shadcn_sonner",
+      "name": "Sonner Stacked Toast",
+      "type": "SONNER_TOAST",
+      "title": "Event has been created",
+      "subtitle": "Sunday, Dec 27 at 9:00 AM \u00b7 Undo",
+      "wDp": 312,
+      "hDp": 72,
+      "cornerRadiusDp": 12,
+      "fillHex": "#18181B",
+      "strokeHex": "#3F3F46",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_shadcn_bento",
+      "name": "Shadcn Metric Card",
+      "type": "CHART_CARD",
+      "title": "Total Revenue \u00b7 $45,231",
+      "subtitle": "+20.1% from last month",
+      "wDp": 312,
+      "hDp": 148,
+      "cornerRadiusDp": 14,
+      "fillHex": "#18181B",
+      "strokeHex": "#27272A",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

@@ -9,7 +9,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -19,9 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.FlipToFront
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -38,7 +42,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -49,7 +56,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.motionui.playground.model.CanvasNode
+import com.motionui.playground.model.PlaygroundScreenModel
 import com.motionui.playground.model.SnapGuide
+import com.motionui.playground.model.TapActionType
 import com.motionui.playground.ui.theme.LocalStudioChrome
 import kotlin.math.roundToInt
 
@@ -70,9 +79,9 @@ fun FreeformCanvas(
     onFinishDrag: () -> Unit,
     onResizeNode: (String, Float, Float) -> Unit,
     onPlayTap: (CanvasNode) -> Unit,
+    onOpenDesignInspector: () -> Unit,
     onOpenMotionInspector: () -> Unit,
     onDuplicateNode: (String) -> Unit,
-    onBringToFront: (String) -> Unit,
     onDeleteNode: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -100,16 +109,15 @@ fun FreeformCanvas(
             .pointerInput(isPlayMode) {
                 if (!isPlayMode) {
                     detectTransformGestures { _, pan, gestureZoom, _ ->
-                        val nextZoom = (zoom * gestureZoom).coerceIn(0.6f, 2.0f)
-                        zoom = nextZoom
-                        panX = (panX + pan.x).coerceIn(-600f, 600f)
-                        panY = (panY + pan.y).coerceIn(-800f, 800f)
+                        zoom = (zoom * gestureZoom).coerceIn(0.55f, 2.2f)
+                        panX = (panX + pan.x).coerceIn(-650f, 650f)
+                        panY = (panY + pan.y).coerceIn(-850f, 850f)
                     }
                 }
             },
         contentAlignment = Alignment.TopCenter
     ) {
-        // Artboard surface
+        // Artboard Frame
         Box(
             modifier = Modifier
                 .graphicsLayer {
@@ -122,17 +130,7 @@ fun FreeformCanvas(
                 .height(canvasHeightDp.dp)
                 .clip(RoundedCornerShape(if (isPlayMode) 0.dp else 28.dp))
                 .background(chrome.artboardSurface)
-                .then(
-                    if (!isPlayMode) {
-                        Modifier.border(
-                            width = 1.dp,
-                            color = chrome.hairline.copy(alpha = 0.55f),
-                            shape = RoundedCornerShape(28.dp)
-                        )
-                    } else Modifier
-                )
         ) {
-            // Subtle Figma dot grid in Edit Mode
             if (!isPlayMode && showDotGrid) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val stepPx = 16.dp.toPx()
@@ -153,15 +151,12 @@ fun FreeformCanvas(
                 }
             }
 
-            // Render all freeform nodes sorted by zIndex
-            val sortedNodes = remember(nodes) { nodes.sortedBy { it.zIndex } }
-            sortedNodes.forEach { node ->
+            val visibleNodes = remember(nodes) { nodes.filter { it.isVisible }.sortedBy { it.zIndex } }
+            visibleNodes.forEach { node ->
                 val isSelected = !isPlayMode && node.id == selectedNodeId
                 val isDragging = !isPlayMode && node.id == draggingNodeId
                 var isPressed by remember(node.id) { mutableStateOf(false) }
 
-                val nodeWidthPx = with(density) { node.widthDp.dp.toPx() }
-                val nodeHeightPx = with(density) { node.heightDp.dp.toPx() }
                 val xPx = with(density) { node.xDp.dp.toPx() }
                 val yPx = with(density) { node.yDp.dp.toPx() }
 
@@ -182,17 +177,13 @@ fun FreeformCanvas(
                                     onTap = { onPlayTap(node) }
                                 )
                             } else {
-                                detectTapGestures(
-                                    onTap = { onSelectNode(node.id) }
-                                )
+                                detectTapGestures(onTap = { onSelectNode(node.id) })
                             }
                         }
-                        .pointerInput(node.id, isPlayMode) {
-                            if (!isPlayMode) {
+                        .pointerInput(node.id, isPlayMode, node.isLocked) {
+                            if (!isPlayMode && !node.isLocked) {
                                 detectDragGestures(
-                                    onDragStart = {
-                                        onSelectNode(node.id)
-                                    },
+                                    onDragStart = { onSelectNode(node.id) },
                                     onDragEnd = { onFinishDrag() },
                                     onDragCancel = { onFinishDrag() },
                                     onDrag = { change, dragAmount ->
@@ -213,54 +204,65 @@ fun FreeformCanvas(
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    // Figma selection bounding box + corner resize handles
                     if (isSelected) {
+                        val outlineColor = if (node.isLocked) chrome.textSecondary else chrome.accent
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .border(
-                                    width = 1.5.dp,
-                                    color = chrome.accent,
-                                    shape = RoundedCornerShape(6.dp)
-                                )
+                                .border(1.5.dp, outlineColor, RoundedCornerShape(6.dp))
                         )
 
-                        // Visual corner handles (top-left, top-right, bottom-left)
-                        SelectionHandleDot(Modifier.align(Alignment.TopStart).offset((-4).dp, (-4).dp), chrome.accent)
-                        SelectionHandleDot(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp), chrome.accent)
-                        SelectionHandleDot(Modifier.align(Alignment.BottomStart).offset((-4).dp, 4.dp), chrome.accent)
+                        if (node.isLocked) {
+                            Surface(
+                                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+                                shape = CircleShape,
+                                color = chrome.floatingChromeElevated
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lock,
+                                    contentDescription = "Locked",
+                                    tint = chrome.textSecondary,
+                                    modifier = Modifier.padding(4.dp).size(12.dp)
+                                )
+                            }
+                        } else {
+                            SelectionHandleDot(Modifier.align(Alignment.TopStart).offset((-4).dp, (-4).dp), chrome.accent)
+                            SelectionHandleDot(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp), chrome.accent)
+                            SelectionHandleDot(Modifier.align(Alignment.BottomStart).offset((-4).dp, 4.dp), chrome.accent)
 
-                        // Interactive bottom-right resize handle with generous 32dp thumb target
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .offset(12.dp, 12.dp)
-                                .size(32.dp)
-                                .pointerInput(node.id) {
-                                    detectDragGestures(
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            val dwDp = (dragAmount.x / density.density) / currentZoomState
-                                            val dhDp = (dragAmount.y / density.density) / currentZoomState
-                                            onResizeNode(node.id, dwDp, dhDp)
-                                        }
-                                    )
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
                             Box(
                                 modifier = Modifier
-                                    .size(12.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.White)
-                                    .border(2.dp, chrome.accent, CircleShape)
-                            )
+                                    .align(Alignment.BottomEnd)
+                                    .offset(12.dp, 12.dp)
+                                    .size(32.dp)
+                                    .pointerInput(node.id) {
+                                        detectDragGestures(
+                                            onDragEnd = { onFinishDrag() },
+                                            onDragCancel = { onFinishDrag() },
+                                            onDrag = { change, dragAmount ->
+                                                change.consume()
+                                                val dwDp = (dragAmount.x / density.density) / currentZoomState
+                                                val dhDp = (dragAmount.y / density.density) / currentZoomState
+                                                onResizeNode(node.id, dwDp, dhDp)
+                                            }
+                                        )
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White)
+                                        .border(2.dp, chrome.accent, CircleShape)
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            // Figma Smart Alignment Guides
+            // Smart Alignment Guides
             if (!isPlayMode && activeGuides.isNotEmpty()) {
                 Canvas(
                     modifier = Modifier
@@ -292,19 +294,18 @@ fun FreeformCanvas(
                 }
             }
 
-            // Floating mini-toolbar above/below selected element (only when not actively dragging)
-            val selectedNode = nodes.firstOrNull { it.id == selectedNodeId }
+            // Floating M3E Selection Pill or Live Coordinate HUD
+            val selectedNode = visibleNodes.firstOrNull { it.id == selectedNodeId }
             if (!isPlayMode && selectedNode != null) {
                 val barY = if (selectedNode.yDp > 56f) {
-                    selectedNode.yDp - 44f
+                    selectedNode.yDp - 46f
                 } else {
-                    (selectedNode.yDp + selectedNode.heightDp + 10f).coerceAtMost(canvasHeightDp - 44f)
+                    (selectedNode.yDp + selectedNode.heightDp + 10f).coerceAtMost(canvasHeightDp - 46f)
                 }
-                val barX = (selectedNode.xDp + selectedNode.widthDp / 2f - 102f)
-                    .coerceIn(8f, (canvasWidthDp - 212f).coerceAtLeast(8f))
+                val barX = (selectedNode.xDp + selectedNode.widthDp / 2f - 108f)
+                    .coerceIn(8f, (canvasWidthDp - 224f).coerceAtLeast(8f))
 
                 if (draggingNodeId == selectedNode.id) {
-                    // Live Figma coordinate HUD pill while dragging
                     Surface(
                         modifier = Modifier
                             .offset(barX.dp, barY.dp)
@@ -323,54 +324,34 @@ fun FreeformCanvas(
                         )
                     }
                 } else {
-                    // Floating quick action pill for the selected node
                     Surface(
                         modifier = Modifier
                             .offset(barX.dp, barY.dp)
                             .zIndex(2000f),
                         shape = RoundedCornerShape(999.dp),
                         color = chrome.floatingChromeElevated,
-                        shadowElevation = 8.dp,
-                        border = if (chrome.hairlineWidth > 0.dp) {
-                            androidx.compose.foundation.BorderStroke(chrome.hairlineWidth, chrome.hairline)
-                        } else null
+                        shadowElevation = 8.dp
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            MiniActionButton(
-                                icon = Icons.Rounded.Tune,
-                                label = "Motion",
-                                tint = chrome.accent,
-                                onClick = onOpenMotionInspector
-                            )
-                            MiniActionButton(
-                                icon = Icons.Rounded.ContentCopy,
-                                label = null,
-                                tint = chrome.textPrimary,
-                                onClick = { onDuplicateNode(selectedNode.id) }
-                            )
-                            MiniActionButton(
-                                icon = Icons.Rounded.FlipToFront,
-                                label = null,
-                                tint = chrome.textPrimary,
-                                onClick = { onBringToFront(selectedNode.id) }
-                            )
-                            MiniActionButton(
-                                icon = Icons.Rounded.DeleteOutline,
-                                label = null,
-                                tint = Color(0xFFFF6B6B),
-                                onClick = { onDeleteNode(selectedNode.id) }
-                            )
+                            MiniActionButton(Icons.Rounded.Palette, "Design", chrome.accent, onOpenDesignInspector)
+                            MiniActionButton(Icons.Rounded.Tune, "Motion", chrome.textPrimary, onOpenMotionInspector)
+                            MiniActionButton(Icons.Rounded.ContentCopy, null, chrome.textPrimary) {
+                                onDuplicateNode(selectedNode.id)
+                            }
+                            MiniActionButton(Icons.Rounded.DeleteOutline, null, chrome.danger) {
+                                onDeleteNode(selectedNode.id)
+                            }
                         }
                     }
                 }
             }
         }
 
-        // Floating Reset View pill whenever user zooms or pans
+        // Reset Zoom/Pan Chip
         if (!isPlayMode && (zoom != 1f || panX != 0f || panY != 0f)) {
             Surface(
                 modifier = Modifier
@@ -382,7 +363,7 @@ fun FreeformCanvas(
                         panY = 0f
                     },
                 shape = RoundedCornerShape(999.dp),
-                color = chrome.floatingChromeBg,
+                color = chrome.floatingChromeElevated,
                 shadowElevation = 4.dp
             ) {
                 Text(
@@ -390,9 +371,244 @@ fun FreeformCanvas(
                     color = chrome.textPrimary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
+        }
+    }
+}
+
+/**
+ * Multi-Artboard Figma / FigCraft Flow Board View:
+ * Shows every artboard on the active page side-by-side with live curved prototype arrows.
+ */
+@Composable
+fun FlowBoardCanvas(
+    screens: List<PlaygroundScreenModel>,
+    activeScreenId: String,
+    canvasWidthDp: Float,
+    canvasHeightDp: Float,
+    onSelectArtboard: (String) -> Unit,
+    onAddArtboard: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val chrome = LocalStudioChrome.current
+    var zoom by remember { mutableFloatStateOf(0.46f) }
+    var panX by remember { mutableFloatStateOf(24f) }
+    var panY by remember { mutableFloatStateOf(40f) }
+
+    val spacingDp = 72f
+    val boardStrideDp = canvasWidthDp + spacingDp
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(chrome.canvasBackdrop)
+            .pointerInput(Unit) {
+                detectTransformGestures { _, pan, gestureZoom, _ ->
+                    zoom = (zoom * gestureZoom).coerceIn(0.28f, 1.25f)
+                    panX = (panX + pan.x).coerceIn(-1600f, 1600f)
+                    panY = (panY + pan.y).coerceIn(-1200f, 1200f)
+                }
+            }
+    ) {
+        // Infinite dot grid backdrop
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val stepPx = 24.dp.toPx()
+            val dotRadius = 1.dp.toPx()
+            var x = stepPx
+            while (x < size.width) {
+                var y = stepPx
+                while (y < size.height) {
+                    drawCircle(chrome.dotGridColor.copy(alpha = 0.7f), dotRadius, Offset(x, y))
+                    y += stepPx
+                }
+                x += stepPx
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .graphicsLayer {
+                    scaleX = zoom
+                    scaleY = zoom
+                    translationX = panX
+                    translationY = panY
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
+                }
+        ) {
+            // Render each artboard side-by-side
+            screens.forEachIndexed { idx, screen ->
+                val boardX = idx * boardStrideDp
+                val isActive = screen.id == activeScreenId
+
+                Column(
+                    modifier = Modifier
+                        .offset(x = boardX.dp, y = 0.dp)
+                        .width(canvasWidthDp.dp)
+                ) {
+                    // Artboard label header
+                    Row(
+                        modifier = Modifier
+                            .padding(bottom = 12.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (isActive) chrome.accent else chrome.floatingChromeElevated)
+                            .clickable { onSelectArtboard(screen.id) }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = screen.name,
+                            color = if (isActive) chrome.onAccent else chrome.textPrimary,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${screen.nodes.size} layers · ${screen.screenTransition.label}",
+                            color = if (isActive) chrome.onAccent.copy(alpha = 0.8f) else chrome.textSecondary,
+                            fontSize = 14.sp
+                        )
+                    }
+
+                    // Scaled-preview Artboard Card (tap to jump into focus editing)
+                    Box(
+                        modifier = Modifier
+                            .width(canvasWidthDp.dp)
+                            .height(canvasHeightDp.dp)
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(chrome.artboardSurface)
+                            .border(
+                                width = if (isActive) 3.dp else 1.5.dp,
+                                color = if (isActive) chrome.accent else chrome.hairline,
+                                shape = RoundedCornerShape(28.dp)
+                            )
+                            .clickable { onSelectArtboard(screen.id) }
+                    ) {
+                        screen.nodes.filter { it.isVisible }.sortedBy { it.zIndex }.forEach { node ->
+                            Box(
+                                modifier = Modifier
+                                    .offset(x = node.xDp.dp, y = node.yDp.dp)
+                                    .width(node.widthDp.dp)
+                                    .height(node.heightDp.dp)
+                                    .graphicsLayer {
+                                        alpha = node.opacity
+                                        rotationZ = node.rotationDeg
+                                    }
+                            ) {
+                                NodeSurfaceRenderer(node = node)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // "+ New Artboard" card at the end of the row
+            val addX = screens.size * boardStrideDp
+            Surface(
+                onClick = onAddArtboard,
+                modifier = Modifier
+                    .offset(x = addX.dp, y = 48.dp)
+                    .width(220.dp)
+                    .height(220.dp),
+                shape = RoundedCornerShape(32.dp),
+                color = chrome.floatingChromeBg
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = "Add Artboard",
+                        tint = chrome.accent,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "New Artboard",
+                        color = chrome.textPrimary,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            // Live Figma Prototype Noodle Connectors (curved Bézier arrows)
+            val totalW = ((screens.size + 1) * boardStrideDp).coerceAtLeast(800f)
+            Canvas(
+                modifier = Modifier
+                    .width(totalW.dp)
+                    .height((canvasHeightDp + 80f).dp)
+                    .zIndex(500f)
+            ) {
+                val headerOffsetPx = 48.dp.toPx()
+                val stridePx = boardStrideDp.dp.toPx()
+                val boardWPx = canvasWidthDp.dp.toPx()
+
+                screens.forEachIndexed { srcIdx, srcScreen ->
+                    srcScreen.nodes.filter {
+                        it.isVisible && it.tapAction == TapActionType.NAVIGATE_SCREEN && it.targetScreenId != null
+                    }.forEach { node ->
+                        val dstIdx = screens.indexOfFirst { it.id == node.targetScreenId }
+                        if (dstIdx >= 0 && dstIdx != srcIdx) {
+                            val goingRight = dstIdx > srcIdx
+                            val startX = srcIdx * stridePx + if (goingRight) {
+                                (node.xDp + node.widthDp).dp.toPx()
+                            } else {
+                                node.xDp.dp.toPx()
+                            }
+                            val startY = headerOffsetPx + (node.yDp + node.heightDp / 2f).dp.toPx()
+                            val endX = dstIdx * stridePx + if (goingRight) 0f else boardWPx
+                            val endY = headerOffsetPx + 120.dp.toPx()
+
+                            val ctrlOffset = 90.dp.toPx() * if (goingRight) 1f else -1f
+                            val path = Path().apply {
+                                moveTo(startX, startY)
+                                cubicTo(
+                                    startX + ctrlOffset, startY,
+                                    endX - ctrlOffset, endY,
+                                    endX, endY
+                                )
+                            }
+                            drawPath(
+                                path = path,
+                                color = chrome.accent,
+                                style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
+                            )
+                            drawCircle(
+                                color = chrome.accent,
+                                radius = 7.dp.toPx(),
+                                center = Offset(startX, startY)
+                            )
+                            drawCircle(
+                                color = chrome.secondaryAccent,
+                                radius = 8.dp.toPx(),
+                                center = Offset(endX, endY)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Flow Board status pill
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 8.dp),
+            shape = RoundedCornerShape(999.dp),
+            color = chrome.floatingChromeElevated,
+            shadowElevation = 4.dp
+        ) {
+            Text(
+                text = "Flow Board · ${screens.size} artboards · Tap any artboard to edit",
+                color = chrome.textSecondary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+            )
         }
     }
 }

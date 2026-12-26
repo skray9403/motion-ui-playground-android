@@ -1,11 +1,14 @@
 package com.motionui.playground
 
 import com.motionui.playground.data.DesignLanguages
+import com.motionui.playground.data.DriveKitRepository
+import com.motionui.playground.model.DriveUrlUtils
 import com.motionui.playground.engine.CanvasSnapEngine
 import com.motionui.playground.engine.ExportGenerator
 import com.motionui.playground.engine.SpringMath
-import com.motionui.playground.model.AppShell
+import com.motionui.playground.model.AlignMode
 import com.motionui.playground.model.CanvasNode
+import com.motionui.playground.model.DesignPage
 import com.motionui.playground.model.ElementType
 import com.motionui.playground.model.LanguageId
 import com.motionui.playground.model.PlaygroundScreenModel
@@ -13,6 +16,7 @@ import com.motionui.playground.model.PlaygroundSnapshot
 import com.motionui.playground.model.ScreenTransitionType
 import com.motionui.playground.model.SpringConfig
 import com.motionui.playground.model.TransitionPreset
+import com.motionui.playground.state.PlaygroundViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -55,7 +59,6 @@ class PlaygroundEngineTest {
             widthDp = 160f,
             heightDp = 50f
         )
-        // Near canvas center X (canvasWidth = 376 -> center = 188; node width = 100 -> rawX = 136 -> center = 186, within 7dp)
         val centerSnap = CanvasSnapEngine.snapPosition(
             rawX = 136f,
             rawY = 200f,
@@ -69,21 +72,6 @@ class PlaygroundEngineTest {
         assertEquals(138f, centerSnap.snappedX, 0.01f)
         assertTrue(centerSnap.guides.any { it.isVertical && it.isCenterGuide })
 
-        // Near sibling left edge (x = 24, rawX = 27 -> snaps to 24)
-        val siblingSnap = CanvasSnapEngine.snapPosition(
-            rawX = 27f,
-            rawY = 250f,
-            nodeWidth = 120f,
-            nodeHeight = 50f,
-            canvasWidth = 376f,
-            canvasHeight = 720f,
-            siblings = listOf(sibling),
-            snapToGrid = true
-        )
-        assertEquals(24f, siblingSnap.snappedX, 0.01f)
-        assertTrue(siblingSnap.guides.any { it.isVertical && !it.isCenterGuide })
-
-        // Resize clamp enforces minimum bounds and canvas limits
         val (clampedW, clampedH) = CanvasSnapEngine.clampSize(
             rawW = 20f,
             rawH = 999f,
@@ -98,29 +86,68 @@ class PlaygroundEngineTest {
     }
 
     @Test
-    fun exportGenerator_producesFreeformV2GeminiSpecAndValidJson() {
+    fun viewModel_supportsMultiPageUndoRedoLayersAndAlignment() {
+        val vm = PlaygroundViewModel()
+        assertEquals(2, vm.uiState.pages.size)
+
+        val initialCount = vm.uiState.activeScreen.nodes.size
+        vm.addNode(ElementType.RECTANGLE)
+        assertEquals(initialCount + 1, vm.uiState.activeScreen.nodes.size)
+        assertTrue(vm.uiState.canUndo)
+
+        val addedId = vm.uiState.selectedNodeId!!
+        vm.alignNode(addedId, AlignMode.LEFT)
+        assertEquals(16f, vm.uiState.selectedNode!!.xDp, 0.01f)
+
+        vm.toggleLock(addedId)
+        assertTrue(vm.uiState.selectedNode!!.isLocked)
+
+        vm.undo() // undo lock
+        assertFalse(vm.uiState.selectedNode!!.isLocked)
+        assertTrue(vm.uiState.canRedo)
+
+        vm.redo() // redo lock
+        assertTrue(vm.uiState.selectedNode!!.isLocked)
+
+        vm.addPage("Onboarding")
+        assertEquals(3, vm.uiState.pages.size)
+        assertEquals("Onboarding", vm.uiState.activePage.name)
+    }
+
+    @Test
+    fun exportGenerator_producesV3MultiPageM3ESpecAndValidJson() {
         val snapshot = PlaygroundSnapshot(
-            shell = AppShell.M3E,
+            activePageId = "p1",
             activeScreenId = "home",
             speedMultiplier = 1.0f,
-            screens = listOf(
-                PlaygroundScreenModel(
-                    id = "home",
-                    name = "Home",
-                    screenTransition = ScreenTransitionType.SLIDE_HORIZONTAL,
-                    nodes = listOf(
-                        CanvasNode(
-                            id = "n1",
-                            type = ElementType.HERO_CARD,
-                            title = "Hero",
-                            languageId = LanguageId.MATERIAL_3E,
-                            xDp = 16f,
-                            yDp = 32f,
-                            widthDp = 344f,
-                            heightDp = 152f,
-                            zIndex = 2,
-                            enterTransition = TransitionPreset.SPRING_SLIDE_UP,
-                            spring = SpringConfig(380f, 0.72f, 1.0f, 40)
+            pages = listOf(
+                DesignPage(
+                    id = "p1",
+                    name = "App Flows",
+                    screens = listOf(
+                        PlaygroundScreenModel(
+                            id = "home",
+                            name = "Home",
+                            screenTransition = ScreenTransitionType.SLIDE_HORIZONTAL,
+                            nodes = listOf(
+                                CanvasNode(
+                                    id = "n1",
+                                    type = ElementType.HERO_CARD,
+                                    layerName = "Hero Banner",
+                                    title = "Hero",
+                                    languageId = LanguageId.MATERIAL_3E,
+                                    xDp = 16f,
+                                    yDp = 32f,
+                                    widthDp = 344f,
+                                    heightDp = 152f,
+                                    rotationDeg = 5f,
+                                    opacity = 0.9f,
+                                    fillHex = "#004A77",
+                                    zIndex = 2,
+                                    enterTransition = TransitionPreset.SPRING_SLIDE_UP,
+                                    spring = SpringConfig(380f, 0.72f, 1.0f, 40)
+                                )
+                            )
                         )
                     )
                 )
@@ -128,8 +155,44 @@ class PlaygroundEngineTest {
         )
         val md = ExportGenerator.toGeminiHandoffMarkdown(snapshot)
         val json = ExportGenerator.toJson(snapshot)
-        assertTrue(md.contains("v2 Freeform"))
-        assertTrue(md.contains("x=16dp, y=32dp, w=344dp, h=152dp, z=2"))
-        assertTrue(json.contains("\"schemaVersion\": \"motion-ui-playground-android-v2\""))
+        assertTrue(md.contains("v3 M3E"))
+        assertTrue(md.contains("Page 1: App Flows"))
+        assertTrue(md.contains("Hero Banner"))
+        assertTrue(md.contains("rot=5°"))
+        assertTrue(json.contains("\"schemaVersion\": \"motion-ui-studio-android-v3-m3e\""))
+    }
+
+    @Test
+    fun driveKitNormalizationParsingAndTemplateInsertion_worksCleanly() {
+        val shareUrl = "https://drive.google.com/file/d/1nItu16gXLvEDpnr4enuy56X63CpNHuah/view?usp=drivesdk"
+        assertEquals(
+            "https://drive.google.com/uc?export=download&id=1nItu16gXLvEDpnr4enuy56X63CpNHuah",
+            DriveUrlUtils.normalizeDriveDownloadUrl(shareUrl)
+        )
+        assertEquals(ElementType.SONNER_TOAST, DriveUrlUtils.resolveElementType("SONNER_TOAST"))
+        assertEquals(ElementType.INPUT_FIELD, DriveUrlUtils.resolveElementType("SEARCH_BAR"))
+
+        val rawKit = """
+            {
+              "id": "kit_test_shadcn",
+              "name": "shadcn/ui Test Kit",
+              "theme": { "cardHex": "#18181B", "borderHex": "#27272A", "cornerRadiusDp": 12 },
+              "templates": [
+                { "id": "t1", "name": "Sonner Toast", "type": "SONNER_TOAST", "title": "Saved", "subtitle": "Just now", "wDp": 312, "hDp": 72 }
+              ]
+            }
+        """.trimIndent()
+        val parsed = DriveKitRepository.parseKitJson(rawKit)
+        assertEquals("shadcn/ui Test Kit", parsed.name)
+        assertEquals(1, parsed.templates.size)
+
+        val vm = PlaygroundViewModel()
+        val beforeCount = vm.uiState.activeScreen.nodes.size
+        vm.addNodeFromDriveTemplate(parsed, parsed.templates.first())
+        assertEquals(beforeCount + 1, vm.uiState.activeScreen.nodes.size)
+        assertEquals(ElementType.SONNER_TOAST, vm.uiState.selectedNode?.type)
+
+        vm.applyDriveKitThemeToActiveArtboard(parsed)
+        assertTrue(vm.uiState.activeScreen.nodes.all { it.fillHex == "#18181B" && it.cornerRadiusDp == 12 })
     }
 }

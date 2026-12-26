@@ -1,0 +1,49 @@
+{
+  "id": "kit_backpack",
+  "name": "Skyscanner Backpack Kit",
+  "version": "1.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Consumer Travel",
+  "description": "High-contrast Sky Blue consumer cards, swipeable itinerary rows, and friendly spring physics.",
+  "theme": {
+    "surfaceHex": "#05203C",
+    "cardHex": "#0B2C4D",
+    "accentHex": "#0062E3",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#1E466E",
+    "textPrimaryHex": "#FFFFFF",
+    "textSecondaryHex": "#9BB8D3",
+    "cornerRadiusDp": 16,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 340.0,
+    "defaultDampingRatio": 0.78
+  },
+  "templates": [
+    {
+      "id": "tpl_bpk_deal",
+      "name": "Flight Deal Hero Card",
+      "type": "HERO_CARD",
+      "title": "DEL \u2192 NRT \u00b7 Direct",
+      "subtitle": "Non-stop \u00b7 7h 50m \u00b7 Best value",
+      "wDp": 312,
+      "hDp": 132,
+      "cornerRadiusDp": 16,
+      "fillHex": "#0B2C4D",
+      "strokeHex": "#0062E3",
+      "strokeWidthDp": 1.5
+    },
+    {
+      "id": "tpl_bpk_swipe",
+      "name": "Swipeable Saved Trip Row",
+      "type": "SWIPE_ROW",
+      "title": "Kyoto Ryokan Check-in",
+      "subtitle": "Swipe right to pin \u00b7 left to archive",
+      "wDp": 312,
+      "hDp": 72,
+      "cornerRadiusDp": 14,
+      "fillHex": "#0E355C",
+      "strokeHex": "#1E466E",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}

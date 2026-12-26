@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val vm: PlaygroundViewModel = viewModel()
-            MotionStudioTheme(shell = vm.uiState.shell) {
+            MotionStudioTheme {
                 PlaygroundScreen(viewModel = vm)
             }
         }

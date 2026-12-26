@@ -1,0 +1,49 @@
+{
+  "id": "kit_carbon_v11",
+  "name": "IBM Carbon v11 Kit",
+  "version": "1.0.0",
+  "author": "Motion Studio Drive Kits",
+  "category": "Enterprise System",
+  "description": "Sharp 0dp geometry, Carbon Gray-100 surfaces, IBM Blue-60 accents, and productive fast springs.",
+  "theme": {
+    "surfaceHex": "#161616",
+    "cardHex": "#262626",
+    "accentHex": "#0F62FE",
+    "onAccentHex": "#FFFFFF",
+    "borderHex": "#393939",
+    "textPrimaryHex": "#F4F4F4",
+    "textSecondaryHex": "#C6C6C6",
+    "cornerRadiusDp": 0,
+    "borderWidthDp": 1.0,
+    "defaultStiffness": 560.0,
+    "defaultDampingRatio": 0.94
+  },
+  "templates": [
+    {
+      "id": "tpl_carbon_kpi",
+      "name": "Carbon KPI Tile",
+      "type": "STAT_TILE",
+      "title": "99.98% Uptime",
+      "subtitle": "CLUSTER US-EAST \u00b7 14ms P99",
+      "wDp": 152,
+      "hDp": 98,
+      "cornerRadiusDp": 0,
+      "fillHex": "#262626",
+      "strokeHex": "#525252",
+      "strokeWidthDp": 1.0
+    },
+    {
+      "id": "tpl_carbon_cta",
+      "name": "Carbon Primary Action",
+      "type": "PRIMARY_BUTTON",
+      "title": "Deploy Release \u2192",
+      "subtitle": "Production pipeline",
+      "wDp": 220,
+      "hDp": 48,
+      "cornerRadiusDp": 0,
+      "fillHex": "#0F62FE",
+      "strokeHex": "#4589FF",
+      "strokeWidthDp": 1.0
+    }
+  ]
+}
