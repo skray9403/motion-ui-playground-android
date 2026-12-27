@@ -1,0 +1,677 @@
+{
+  "schemaVersion": "forma-cloud-awesome-compose-v1",
+  "sourceRepo": "https://github.com/jetpack-compose/jetpack-compose-awesome",
+  "updatedAt": "2026-12-27T10:15:00+05:30",
+  "items": [
+    {
+      "id": "aw-neumorphic",
+      "name": "Neumorphic Compose",
+      "category": "UI Widgets",
+      "previewKind": "AW_NEUMORPHIC",
+      "elementType": "HERO_CARD",
+      "summary": "Soft extruded neumorphism UI via a simple .neumorphic() Compose modifier.",
+      "snippet": "Modifier.neumorphic(elevation = 6.dp, shape = RoundedCornerShape(18.dp))",
+      "repoUrl": "https://github.com/sridhar-sp/neumorphic-compose"
+    },
+    {
+      "id": "aw-richtext",
+      "name": "Compose RichText",
+      "category": "UI Widgets",
+      "previewKind": "AW_RICHTEXT",
+      "elementType": "TEXT_BLOCK",
+      "summary": "Markdown, tables, code blocks, and rich formatted typography for Compose.",
+      "snippet": "RichText { Markdown(content = \"**Forma** M3E Studio\") }",
+      "repoUrl": "https://github.com/halilozercan/compose-richtext"
+    },
+    {
+      "id": "aw-ratingbar",
+      "name": "Compose RatingBar",
+      "category": "UI Widgets",
+      "previewKind": "AW_RATINGBAR",
+      "elementType": "PILL_CHIP",
+      "summary": "Interactive star rating bar with half-step precision and custom drawables.",
+      "snippet": "RatingBar(value = rating, onValueChange = { rating = it }, numOfStars = 5)",
+      "repoUrl": "https://github.com/a914-gowtham/compose-ratingbar"
+    },
+    {
+      "id": "aw-charts",
+      "name": "Tehras Charts",
+      "category": "UI Widgets",
+      "previewKind": "AW_CHARTS",
+      "elementType": "LIVE_CHART_CARD",
+      "summary": "Lightweight bar, line, and pie charts built natively on Compose Canvas.",
+      "snippet": "LineChart(linesChartData = listOf(LineChartData(points = points)))",
+      "repoUrl": "https://github.com/tehras/charts"
+    },
+    {
+      "id": "aw-infobar",
+      "name": "Info Bar Compose",
+      "category": "UI Widgets",
+      "previewKind": "AW_INFOBAR",
+      "elementType": "SONNER_TOAST",
+      "summary": "Non-blocking floating snackbar & status banner overlays with auto-dismiss.",
+      "snippet": "InfoBar(offeredMessage = message, onDismiss = { message = null })",
+      "repoUrl": "https://github.com/radusalagean/info-bar-compose"
+    },
+    {
+      "id": "aw-shimmer",
+      "name": "Compose Shimmer",
+      "category": "UI Widgets",
+      "previewKind": "AW_SHIMMER",
+      "elementType": "SHIMMER_SKELETON",
+      "summary": "Animated skeleton loading shimmer modifier with customizable angle & gradient.",
+      "snippet": "Box(Modifier.shimmer().background(Color.LightGray))",
+      "repoUrl": "https://github.com/valentinilk/compose-shimmer"
+    },
+    {
+      "id": "aw-sliders",
+      "name": "Compose Sliders",
+      "category": "UI Widgets",
+      "previewKind": "AW_SLIDERS",
+      "elementType": "ELASTIC_SLIDER",
+      "summary": "Custom styled range & stepped seekbars with animated value bubbles.",
+      "snippet": "ColorfulSlider(value = progress, onValueChange = { progress = it })",
+      "repoUrl": "https://github.com/SmartToolFactory/Compose-Colorful-Sliders"
+    },
+    {
+      "id": "aw-dark-toggle",
+      "name": "Dark Toggle Button",
+      "category": "UI Widgets",
+      "previewKind": "AW_DARK_TOGGLE",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Animated sun-to-moon dark mode toggle switch built with Compose Canvas.",
+      "snippet": "DarkModeToggleButton(isDark = isDark, onToggle = { isDark = !isDark })",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#ui"
+    },
+    {
+      "id": "aw-konfetti",
+      "name": "Konfetti Compose",
+      "category": "UI Widgets",
+      "previewKind": "AW_KONFETTI",
+      "elementType": "HERO_CARD",
+      "summary": "Lightweight celebratory confetti particle burst physics system for Compose.",
+      "snippet": "KonfettiView(parties = listOf(Party(speed = 0f, maxSpeed = 30f, spread = 360)))",
+      "repoUrl": "https://github.com/DanielMartinus/Konfetti"
+    },
+    {
+      "id": "aw-heart-switch",
+      "name": "Heart Switch",
+      "category": "UI Widgets",
+      "previewKind": "AW_HEART_SWITCH",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Playful heart-shaped spring toggle switch for favorite/like micro-interactions.",
+      "snippet": "HeartSwitch(checked = liked, onCheckedChange = { liked = it })",
+      "repoUrl": "https://github.com/popovanton0/heart-switch"
+    },
+    {
+      "id": "aw-progress-btn",
+      "name": "SS ProgressButton",
+      "category": "UI Widgets",
+      "previewKind": "AW_PROGRESS_BTN",
+      "elementType": "ACTION_BUTTON",
+      "summary": "Morphing CTA button that animates smoothly into loading spinner and checkmark.",
+      "snippet": "SSJetPackComposeProgressButton(type = SSButtonType.CIRCLE, buttonState = state)",
+      "repoUrl": "https://github.com/SimformSolutionsPvtLtd/SSJetPackComposeProgressButton"
+    },
+    {
+      "id": "aw-swipeable",
+      "name": "SS SwipeableViews",
+      "category": "UI Widgets",
+      "previewKind": "AW_SWIPEABLE",
+      "elementType": "SWIPE_ACTION_ROW",
+      "summary": "LazyColumn row with spring swipe-to-edit and swipe-to-delete action reveals.",
+      "snippet": "SwipeAbleView(onEdit = {}, onDelete = {}) { RowContent() }",
+      "repoUrl": "https://github.com/SimformSolutionsPvtLtd/SSJetpackComposeSwipeableView"
+    },
+    {
+      "id": "aw-dropdown",
+      "name": "Cascade Dropdown",
+      "category": "UI Widgets",
+      "previewKind": "AW_DROPDOWN",
+      "elementType": "MODAL_SHEET",
+      "summary": "Nested multi-level cascading dropdown menu with directional slide transitions.",
+      "snippet": "CascadeDropdownMenu(expanded = open, onDismissRequest = { open = false }) { }",
+      "repoUrl": "https://github.com/saket/cascade"
+    },
+    {
+      "id": "aw-speeddial",
+      "name": "FAB SpeedDial",
+      "category": "UI Widgets",
+      "previewKind": "AW_SPEEDDIAL",
+      "elementType": "FLOATING_FAB",
+      "summary": "Expandable Floating Action Button fanning out labeled secondary actions.",
+      "snippet": "SpeedDial(state = dialState, fabClosedContent = { Icon(Icons.Rounded.Add, null) })",
+      "repoUrl": "https://github.com/leinardi/FloatingActionButtonSpeedDial"
+    },
+    {
+      "id": "aw-calendar",
+      "name": "ComposeCalendar",
+      "category": "UI Widgets",
+      "previewKind": "AW_CALENDAR",
+      "elementType": "FEATURE_CARD",
+      "summary": "Customizable month/week calendar grid with range selection and event dots.",
+      "snippet": "SelectableCalendar(calendarState = rememberSelectableCalendarState())",
+      "repoUrl": "https://github.com/boguszpawlowski/ComposeCalendar"
+    },
+    {
+      "id": "aw-wheel-picker",
+      "name": "WheelPickerCompose",
+      "category": "UI Widgets",
+      "previewKind": "AW_WHEEL_PICKER",
+      "elementType": "MODAL_SHEET",
+      "summary": "Smooth inertia wheel picker for dates, times, and custom value lists.",
+      "snippet": "WheelDateTimePicker(onSnappedDateTime = { dt -> })",
+      "repoUrl": "https://github.com/commandiron/WheelPickerCompose"
+    },
+    {
+      "id": "aw-exploding",
+      "name": "Exploding Composable",
+      "category": "UI Widgets",
+      "previewKind": "AW_EXPLODING",
+      "elementType": "HERO_CARD",
+      "summary": "Particle dust explosion disintegration animation for any Compose element.",
+      "snippet": "Explodable(controller = explosionController) { TargetCard() }",
+      "repoUrl": "https://github.com/omercemcicekli/ExplodingComposable"
+    },
+    {
+      "id": "aw-dynamic-theme",
+      "name": "ComposeDynamicTheme",
+      "category": "UI Widgets",
+      "previewKind": "AW_DYNAMIC_THEME",
+      "elementType": "HERO_CARD",
+      "summary": "Runtime Material dynamic palette switching & seed-color theming engine.",
+      "snippet": "DynamicMaterialTheme(seedColor = accentColor) { AppContent() }",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#ui"
+    },
+    {
+      "id": "aw-minabox",
+      "name": "MinaBox (2D Lazy)",
+      "category": "UI Widgets",
+      "previewKind": "AW_MINABOX",
+      "elementType": "FRAME_CONTAINER",
+      "summary": "Infinite 2D pan-and-zoom lazy canvas plane for large grids and whiteboards.",
+      "snippet": "MinaBox { items(count = 200, layoutInfo = { /* 2D rect */ }) { Tile() } }",
+      "repoUrl": "https://github.com/oleksandrbalan/minabox"
+    },
+    {
+      "id": "aw-telephoto",
+      "name": "Telephoto Zoomable",
+      "category": "UI Widgets",
+      "previewKind": "AW_TELEPHOTO",
+      "elementType": "IMAGE_FRAME",
+      "summary": "Sub-sampled pinch-to-zoom & double-tap pan media viewer for Compose.",
+      "snippet": "ZoomableAsyncImage(model = imageUrl, contentDescription = null)",
+      "repoUrl": "https://github.com/saket/telephoto"
+    },
+    {
+      "id": "aw-rich-editor",
+      "name": "Compose Rich Editor",
+      "category": "UI Widgets",
+      "previewKind": "AW_RICH_EDITOR",
+      "elementType": "INPUT_FIELD",
+      "summary": "Multiplatform WYSIWYG rich text editor with bold, italic, lists, and links.",
+      "snippet": "RichTextEditor(state = rememberRichTextState())",
+      "repoUrl": "https://github.com/MohamedRejeb/Compose-Rich-Editor"
+    },
+    {
+      "id": "aw-anim-navbar",
+      "name": "Animated Navigation Bar",
+      "category": "UI Widgets",
+      "previewKind": "AW_ANIM_NAVBAR",
+      "elementType": "FLOATING_NAV_BAR",
+      "summary": "Bottom navigation bar with morphing droplet, wiggle, and ball indicator presets.",
+      "snippet": "AnimatedNavigationBar(selectedIndex = index, ballAnimation = Parabolic()) { }",
+      "repoUrl": "https://github.com/exyte/AndroidAnimatedNavigationBar"
+    },
+    {
+      "id": "aw-blueprint",
+      "name": "Blueprint Overlay",
+      "category": "UI Widgets",
+      "previewKind": "AW_BLUEPRINT",
+      "elementType": "FRAME_CONTAINER",
+      "summary": "Draws live redline spacing, padding, and dp dimension annotations on composables.",
+      "snippet": "Blueprint(blueprintBuilder = { width of \"card\" }) { CardContent() }",
+      "repoUrl": "https://github.com/popovanton0/Blueprint"
+    },
+    {
+      "id": "aw-wysiwyg",
+      "name": "WYSIWYG Rich Editor",
+      "category": "UI Widgets",
+      "previewKind": "AW_WYSIWYG",
+      "elementType": "INPUT_FIELD",
+      "summary": "Android Jetpack Compose formatting toolbar and visual document editor.",
+      "snippet": "RichTextEditor(state = editorState, toolbar = { FormatToolbar() })",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#ui"
+    },
+    {
+      "id": "aw-anim-bottombar",
+      "name": "Animated BottomBar",
+      "category": "UI Widgets",
+      "previewKind": "AW_ANIM_BOTTOMBAR",
+      "elementType": "TAB_BAR",
+      "summary": "Customizable animated bottom bar with elastic tab highlights and badge counts.",
+      "snippet": "AnimatedBottomBar(selectedItem = tab, itemSize = 4) { }",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#ui"
+    },
+    {
+      "id": "aw-youtube-player",
+      "name": "Compose YouTubePlayer",
+      "category": "UI Widgets",
+      "previewKind": "AW_YOUTUBE",
+      "elementType": "MEDIA_PLAYER",
+      "summary": "Embeddable Kotlin Multiplatform video player composable with transport controls.",
+      "snippet": "YouTubePlayer(hostState = rememberYouTubePlayerHostState(videoId))",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#ui"
+    },
+    {
+      "id": "aw-nav-destinations",
+      "name": "Compose Destinations",
+      "category": "Navigation",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "HEADER_BAR",
+      "summary": "Annotation-driven type-safe Jetpack Compose navigation with zero boilerplate.",
+      "snippet": "DestinationsNavHost(navGraph = NavGraphs.root)",
+      "repoUrl": "https://github.com/raamcosta/compose-destinations"
+    },
+    {
+      "id": "aw-nav-voyager",
+      "name": "Voyager",
+      "category": "Navigation",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "TAB_BAR",
+      "summary": "Pragmatic multiplatform Compose navigation with ScreenModels and transitions.",
+      "snippet": "Navigator(HomeScreen()) { SlideTransition(it) }",
+      "repoUrl": "https://github.com/adrielcafe/voyager"
+    },
+    {
+      "id": "aw-nav-appyx",
+      "name": "Appyx",
+      "category": "Navigation",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Model-driven gesture & animation navigation framework for Jetpack Compose.",
+      "snippet": "NodeHost(integrationPoint = integrationPoint) { RootNode(it) }",
+      "repoUrl": "https://github.com/bumble-tech/appyx"
+    },
+    {
+      "id": "aw-nav-modo",
+      "name": "Modo",
+      "category": "Navigation",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "HEADER_BAR",
+      "summary": "UDF-based Jetpack Compose navigation supporting multi-stack & custom containers.",
+      "snippet": "RootScreen.Content(modifier = Modifier.fillMaxSize())",
+      "repoUrl": "https://github.com/ikarenkov/Modo"
+    },
+    {
+      "id": "aw-nav-reimagined",
+      "name": "Navigation Reimagined",
+      "category": "Navigation",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "TAB_BAR",
+      "summary": "Small, flexible, type-safe backstack & animated transition host for Compose.",
+      "snippet": "NavHost(controller = navController) { dest -> Screen(dest) }",
+      "repoUrl": "https://github.com/olshevski/compose-navigation-reimagined"
+    },
+    {
+      "id": "aw-nav-router",
+      "name": "Compose Router",
+      "category": "Navigation",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "HEADER_BAR",
+      "summary": "Declarative routing with backstack state preservation in Jetpack Compose.",
+      "snippet": "Router(defaultRouting = Route.Home) { route -> ... }",
+      "repoUrl": "https://github.com/zsoltk/compose-router"
+    },
+    {
+      "id": "aw-nav-backstack",
+      "name": "Compose Backstack",
+      "category": "Navigation",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "MODAL_SHEET",
+      "summary": "Simple composable for rendering animated transitions between backstacks.",
+      "snippet": "Backstack(backstack = stack, transition = Slide) { screen -> ... }",
+      "repoUrl": "https://github.com/zach-klippenstein/compose-backstack"
+    },
+    {
+      "id": "aw-core-accompanist",
+      "name": "Accompanist",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "FEATURE_CARD",
+      "summary": "Google's official extension suite for Jetpack Compose (Permissions, DrawablePainter).",
+      "snippet": "val permissionState = rememberPermissionState(Manifest.permission.CAMERA)",
+      "repoUrl": "https://github.com/google/accompanist"
+    },
+    {
+      "id": "aw-core-landscapist",
+      "name": "Landscapist",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "IMAGE_FRAME",
+      "summary": "High-performance Compose image loading with Glide, Coil, Fresco & shimmer/blur plugins.",
+      "snippet": "CoilImage(imageModel = { url }, component = rememberImageComponent { +ShimmerPlugin() })",
+      "repoUrl": "https://github.com/skydoves/landscapist"
+    },
+    {
+      "id": "aw-core-icons",
+      "name": "Compose Icons",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "ICON_BADGE",
+      "summary": "Open-source icon packs (Feather, Font Awesome, Simple Icons, Tabler, Linea) for Compose.",
+      "snippet": "Icon(FeatherIcons.Layers, contentDescription = null)",
+      "repoUrl": "https://github.com/DevSrSouza/compose-icons"
+    },
+    {
+      "id": "aw-core-lyricist",
+      "name": "Lyricist",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "TEXT_BLOCK",
+      "summary": "Type-safe dynamic I18N / L10N localization library for Jetpack Compose.",
+      "snippet": "ProvideStrings(lyricist) { Text(LocalStrings.current.welcome) }",
+      "repoUrl": "https://github.com/adrielcafe/lyricist"
+    },
+    {
+      "id": "aw-core-markdown",
+      "name": "Compose Markdown",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "TEXT_BLOCK",
+      "summary": "Lightweight Markdown text renderer with clickable links and code spans.",
+      "snippet": "MarkdownText(markdown = \"# Heading\\nBody text\")",
+      "repoUrl": "https://github.com/jeziellago/compose-markdown"
+    },
+    {
+      "id": "aw-core-snapper",
+      "name": "Snapper",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Precision snapping fling behavior for LazyRow and LazyColumn carousels.",
+      "snippet": "LazyRow(flingBehavior = rememberSnapperFlingBehavior(lazyListState)) { }",
+      "repoUrl": "https://github.com/chrisbanes/snapper"
+    },
+    {
+      "id": "aw-core-reorderable",
+      "name": "Reorderable",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "FEATURE_CARD",
+      "summary": "Smooth drag-and-drop item reordering for LazyColumn and LazyVerticalGrid.",
+      "snippet": "LazyColumn(Modifier.reorderable(state).detectReorderAfterLongPress(state)) { }",
+      "repoUrl": "https://github.com/aclassen/ComposeReorderable"
+    },
+    {
+      "id": "aw-core-autolink",
+      "name": "AutoLinkText",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "TEXT_BLOCK",
+      "summary": "Automatically detects and styles clickable URLs, emails, and phone numbers in Text.",
+      "snippet": "AutoLinkText(text = \"Visit https://composables.com\")",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#libraries"
+    },
+    {
+      "id": "aw-core-rv",
+      "name": "Compose RecyclerView",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "FEATURE_CARD",
+      "summary": "Hybrid RecyclerView + Compose adapter with built-in drag-and-drop support.",
+      "snippet": "ComposeRecyclerView(items = items) { item -> ItemCard(item) }",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#libraries"
+    },
+    {
+      "id": "aw-core-koin",
+      "name": "Koin for Compose",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "METRIC_TILE",
+      "summary": "Lightweight Kotlin & Compose Multiplatform dependency injection.",
+      "snippet": "val vm: StudioViewModel = koinViewModel()",
+      "repoUrl": "https://github.com/InsertKoinIO/koin"
+    },
+    {
+      "id": "aw-core-kakaocup",
+      "name": "KakaoCup Compose",
+      "category": "Core Libs",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "METRIC_TILE",
+      "summary": "Readable Kotlin DSL for Jetpack Compose UI semantics & instrumentation testing.",
+      "snippet": "onComposeScreen<HomeScreen>(composeTestRule) { title { assertIsDisplayed() } }",
+      "repoUrl": "https://github.com/KakaoCup/Compose"
+    },
+    {
+      "id": "aw-tool-showkase",
+      "name": "Showkase (Airbnb)",
+      "category": "Tools",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Annotation-driven browser to organize, search, and visualize Compose UI components.",
+      "snippet": "@ShowkaseComposable(name = \"Primary Button\", group = \"Buttons\")",
+      "repoUrl": "https://github.com/airbnb/Showkase"
+    },
+    {
+      "id": "aw-tool-radiography",
+      "name": "Radiography (Square)",
+      "category": "Tools",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "FRAME_CONTAINER",
+      "summary": "Renders a clean ASCII view & Compose semantics hierarchy tree for debugging.",
+      "snippet": "val hierarchy = Radiography.scan()",
+      "repoUrl": "https://github.com/square/radiography"
+    },
+    {
+      "id": "aw-tool-shot",
+      "name": "Shot Screenshot Test",
+      "category": "Tools",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "IMAGE_FRAME",
+      "summary": "Automated Gradle screenshot regression testing for Jetpack Compose UI.",
+      "snippet": "compareScreenshot(composeTestRule)",
+      "repoUrl": "https://github.com/pedrovgs/Shot"
+    },
+    {
+      "id": "aw-tool-recompose",
+      "name": "Recompose XML\u2192Compose",
+      "category": "Tools",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "FEATURE_CARD",
+      "summary": "CLI & IDE tool converting legacy Android XML layouts to Jetpack Compose Kotlin.",
+      "snippet": "recompose --input activity_main.xml --output MainScreen.kt",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#tools"
+    },
+    {
+      "id": "aw-tool-playground",
+      "name": "Compose Playground",
+      "category": "Tools",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Community reference of interactive Jetpack Compose component & modifier recipes.",
+      "snippet": "// Explore 100+ Compose snippets & patterns",
+      "repoUrl": "https://foso.github.io/Jetpack-Compose-Playground/"
+    },
+    {
+      "id": "aw-tool-modifiers",
+      "name": "Modifiers Playground",
+      "category": "Tools",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "FRAME_CONTAINER",
+      "summary": "Interactive sandbox demonstrating modifier chaining order & layout effects.",
+      "snippet": "Modifier.padding(12.dp).clip(RoundedCornerShape(16.dp)).background(surface)",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#extras"
+    },
+    {
+      "id": "aw-tool-compiler",
+      "name": "Compose Compiler Metrics",
+      "category": "Tools",
+      "previewKind": "AW_LIB_CARD",
+      "elementType": "METRIC_TILE",
+      "summary": "Inspect skippable/restartable composables and stability reports for 60fps UI.",
+      "snippet": "-P plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=...",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#additional"
+    },
+    {
+      "id": "aw-app-samples",
+      "name": "Official Compose Samples",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Google's official showcase apps: JetNews, Jetchat, Jetsnack, Crane, Owl & Jetsurvey.",
+      "snippet": "// Reference architecture for M3 + Adaptive Layouts",
+      "repoUrl": "https://github.com/android/compose-samples"
+    },
+    {
+      "id": "aw-app-sunflower",
+      "name": "Sunflower",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Google's gardening app illustrating View-to-Compose migration & Room + Hilt.",
+      "snippet": "// Plant gallery + detail hero transitions",
+      "repoUrl": "https://github.com/android/sunflower"
+    },
+    {
+      "id": "aw-app-cookbook",
+      "name": "ComposeCookBook",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Mega showcase of 50+ Compose templates: Spotify, Instagram, Twitter, Gmail & animations.",
+      "snippet": "// Multi-screen Compose UI template gallery",
+      "repoUrl": "https://github.com/Gurupreet/ComposeCookBook"
+    },
+    {
+      "id": "aw-app-by-example",
+      "name": "Learn Compose By Example",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "FEATURE_CARD",
+      "summary": "Curated step-by-step interactive examples covering layouts, state, and custom Canvas.",
+      "snippet": "// 40+ bite-sized Jetpack Compose screens",
+      "repoUrl": "https://github.com/vinaygaba/Learn-Jetpack-Compose-By-Example"
+    },
+    {
+      "id": "aw-app-academy",
+      "name": "ComposeAcademy Playground",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "FEATURE_CARD",
+      "summary": "Interactive component demos for every Material & Foundation Compose widget.",
+      "snippet": "// Live code + visual catalog",
+      "repoUrl": "https://github.com/hitherejoe/ComposeAcademy-Playground"
+    },
+    {
+      "id": "aw-app-jetinstagram",
+      "name": "JetInstagram",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "IMAGE_FRAME",
+      "summary": "Social feed, stories ring, and reels player prototype built in Jetpack Compose.",
+      "snippet": "// Stories carousel + interactive feed cards",
+      "repoUrl": "https://github.com/vipulasri/JetInstagram"
+    },
+    {
+      "id": "aw-app-flux",
+      "name": "Flux Weather",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "METRIC_TILE",
+      "summary": "Atmospheric weather app with animated gradients and hourly forecast charts.",
+      "snippet": "// Weather hero + glassmorphic forecast tiles",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#app-projects"
+    },
+    {
+      "id": "aw-app-wiggles",
+      "name": "Wiggles Pet Adoption",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Clean Material card feed & detail transition app for puppy adoption.",
+      "snippet": "// List-detail card layout + tag chips",
+      "repoUrl": "https://github.com/Spikeysanju/Wiggles"
+    },
+    {
+      "id": "aw-app-schedule",
+      "name": "Compose Schedule Calendar",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "FEATURE_CARD",
+      "summary": "Horizontal timeline & weekly calendar event planner using custom Compose Layout.",
+      "snippet": "// Custom multi-column time grid Layout",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#app-projects"
+    },
+    {
+      "id": "aw-app-cheddar",
+      "name": "Cheddar HN Reader",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "FEATURE_CARD",
+      "summary": "Minimalist Hacker News reader with nested comment threads and swipe actions.",
+      "snippet": "// Editorial typography + threaded comments",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#app-projects"
+    },
+    {
+      "id": "aw-app-coinwatch",
+      "name": "CoinWatch Crypto",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "LIVE_CHART_CARD",
+      "summary": "Real-time cryptocurrency price tracker with sparkline charts and portfolio tiles.",
+      "snippet": "// Fintech sparklines + KPI tiles",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#app-projects"
+    },
+    {
+      "id": "aw-app-onebox",
+      "name": "OneBox AI Toolbox",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "CHAT_BUBBLE",
+      "summary": "Free Android AI agent & 90+ productivity utilities built with Jetpack Compose.",
+      "snippet": "// AI assistant chat + modular tool cards",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#app-projects"
+    },
+    {
+      "id": "aw-app-rebound",
+      "name": "Rebound Workout Log",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "METRIC_TILE",
+      "summary": "Feature-rich fitness & workout tracker with set counters and progress charts.",
+      "snippet": "// Workout timer + progress metric cards",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#app-projects"
+    },
+    {
+      "id": "aw-app-intro",
+      "name": "Intro Showcase View",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "MODAL_SHEET",
+      "summary": "Coach-mark spotlight onboarding overlay highlighting interactive UI features.",
+      "snippet": "// Spotlight target coach-mark overlay",
+      "repoUrl": "https://github.com/canopas/Intro-showcase-view"
+    },
+    {
+      "id": "aw-app-tv",
+      "name": "ComposeTv",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "HERO_CARD",
+      "summary": "Android TV 10-foot experience built with Jetpack Compose for TV APIs.",
+      "snippet": "// Focus-driven hero carousel + TV rail",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#android-tv"
+    },
+    {
+      "id": "aw-app-clock",
+      "name": "ComposeClock",
+      "category": "App Samples",
+      "previewKind": "AW_APP_CARD",
+      "elementType": "METRIC_TILE",
+      "summary": "Custom Canvas animated clock faces and timer rings in Jetpack Compose.",
+      "snippet": "// Custom Canvas arcs + spring hands",
+      "repoUrl": "https://github.com/jetpack-compose/jetpack-compose-awesome#other-projects"
+    }
+  ]
+}

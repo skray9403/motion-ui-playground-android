@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "forma-cloud-composables-ui-v1",
+  "sourceRepo": "https://github.com/composablehorizons/composables-ui",
+  "docsBaseUrl": "https://composables.com/ui/docs/components",
+  "license": "MIT",
+  "gradleDependency": "implementation(\"com.composables:ui:latest\")",
+  "updatedAt": "2026-12-27T10:15:00+05:30",
+  "items": [
+    {
+      "id": "cui-buttons",
+      "name": "Buttons",
+      "category": "Inputs",
+      "previewKind": "CUI_BUTTONS",
+      "elementType": "ACTION_BUTTON",
+      "summary": "Adaptive Primary, Secondary, Destructive & Ghost buttons that scale for touch vs. pointer.",
+      "composeCode": "import com.composables.ui.components.Button\nimport com.composables.ui.components.ButtonStyle\n\nButton(onClick = { /* action */ }, style = ButtonStyle.Primary) {\n    Text(\"Continue\")\n}",
+      "docsUrl": "https://composables.com/ui/docs/buttons"
+    },
+    {
+      "id": "cui-alert-dialog",
+      "name": "Alert Dialog",
+      "category": "Overlays",
+      "previewKind": "CUI_ALERT_DIALOG",
+      "elementType": "MODAL_SHEET",
+      "summary": "Accessible modal dialog with focus trap, scrim dismissal, and action bar.",
+      "composeCode": "import com.composables.ui.components.AlertDialog\n\nAlertDialog(\n    visible = showDialog,\n    onDismissRequest = { showDialog = false },\n    title = { Text(\"Delete project?\") },\n    text = { Text(\"This action cannot be undone.\") },\n    confirmButton = { Button(onClick = { showDialog = false }) { Text(\"Delete\") } }\n)",
+      "docsUrl": "https://composables.com/ui/docs/alert-dialog"
+    },
+    {
+      "id": "cui-bottom-sheet",
+      "name": "Bottom Sheet",
+      "category": "Overlays",
+      "previewKind": "CUI_BOTTOM_SHEET",
+      "elementType": "MODAL_SHEET",
+      "summary": "Physics-driven modal & persistent bottom sheet with multi-detent drag handle.",
+      "composeCode": "import com.composables.ui.components.BottomSheet\n\nBottomSheet(state = sheetState) {\n    Column(Modifier.padding(20.dp)) {\n        Text(\"Share Prototype\")\n    }\n}",
+      "docsUrl": "https://composables.com/ui/docs/bottom-sheet"
+    },
+    {
+      "id": "cui-checkbox",
+      "name": "Checkbox",
+      "category": "Inputs",
+      "previewKind": "CUI_CHECKBOX",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Accessible checkbox with keyboard focus ring and touch/pointer hit targets.",
+      "composeCode": "import com.composables.ui.components.Checkbox\n\nCheckbox(checked = checked, onCheckedChange = { checked = it })",
+      "docsUrl": "https://composables.com/ui/docs/checkbox"
+    },
+    {
+      "id": "cui-tristate-checkbox",
+      "name": "Tri-State Checkbox",
+      "category": "Inputs",
+      "previewKind": "CUI_TRISTATE_CHECKBOX",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Parent selection checkbox supporting On, Indeterminate, and Off states.",
+      "composeCode": "import com.composables.ui.components.TriStateCheckbox\nimport androidx.compose.ui.state.ToggleableState\n\nTriStateCheckbox(state = toggleState, onClick = { /* cycle */ })",
+      "docsUrl": "https://composables.com/ui/docs/tri-state-checkbox"
+    },
+    {
+      "id": "cui-disclosure",
+      "name": "Disclosure",
+      "category": "Layout",
+      "previewKind": "CUI_DISCLOSURE",
+      "elementType": "FEATURE_CARD",
+      "summary": "Expandable accordion section with animated chevron and accessible ARIA state.",
+      "composeCode": "import com.composables.ui.components.Disclosure\n\nDisclosure(expanded = expanded, onExpandedChange = { expanded = it }) {\n    Text(\"Reveal advanced motion settings\")\n}",
+      "docsUrl": "https://composables.com/ui/docs/disclosure"
+    },
+    {
+      "id": "cui-dropdown-menu",
+      "name": "Dropdown Menu",
+      "category": "Overlays",
+      "previewKind": "CUI_DROPDOWN_MENU",
+      "elementType": "MODAL_SHEET",
+      "summary": "Portal-anchored context menu with keyboard traversal and section dividers.",
+      "composeCode": "import com.composables.ui.components.DropdownMenu\n\nDropdownMenu(expanded = open, onDismissRequest = { open = false }) {\n    DropdownMenuItem(onClick = { /* duplicate */ }) { Text(\"Duplicate\") }\n    DropdownMenuItem(onClick = { /* export */ }) { Text(\"Export Compose\") }\n}",
+      "docsUrl": "https://composables.com/ui/docs/dropdown-menu"
+    },
+    {
+      "id": "cui-icon",
+      "name": "Icon",
+      "category": "Layout",
+      "previewKind": "CUI_ICON",
+      "elementType": "ICON_BADGE",
+      "summary": "ImageVector-based icon inheriting LocalContentColor with semantic tint tokens.",
+      "composeCode": "import com.composables.ui.components.Icon\n\nIcon(imageVector = Icons.Rounded.AutoAwesome, contentDescription = \"Spark\", tint = Theme[colors][primaryColor])",
+      "docsUrl": "https://composables.com/ui/docs/icon"
+    },
+    {
+      "id": "cui-navigation-bar",
+      "name": "Navigation Bar",
+      "category": "Navigation",
+      "previewKind": "CUI_NAV_BAR",
+      "elementType": "TAB_BAR",
+      "summary": "Adaptive bottom navigation bar with active indicator pill and label layout.",
+      "composeCode": "import com.composables.ui.components.NavigationBar\n\nNavigationBar {\n    NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(...) }, label = { Text(\"Home\") })\n}",
+      "docsUrl": "https://composables.com/ui/docs/navigation-bar"
+    },
+    {
+      "id": "cui-progress",
+      "name": "Progress Indicators",
+      "category": "Feedback",
+      "previewKind": "CUI_PROGRESS",
+      "elementType": "METRIC_TILE",
+      "summary": "Determinate & indeterminate linear and circular progress indicators.",
+      "composeCode": "import com.composables.ui.components.LinearProgressIndicator\n\nLinearProgressIndicator(progress = { 0.72f }, modifier = Modifier.fillMaxWidth())",
+      "docsUrl": "https://composables.com/ui/docs/progress-indicators"
+    },
+    {
+      "id": "cui-radio-group",
+      "name": "Radio Group",
+      "category": "Inputs",
+      "previewKind": "CUI_RADIO_GROUP",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Mutually exclusive radio options with keyboard arrow-key navigation.",
+      "composeCode": "import com.composables.ui.components.RadioGroup\n\nRadioGroup(selectedValue = selected, onValueChange = { selected = it }) {\n    RadioOption(value = \"touch\", label = \"Touch Density\")\n    RadioOption(value = \"pointer\", label = \"Pointer Density\")\n}",
+      "docsUrl": "https://composables.com/ui/docs/radio-group"
+    },
+    {
+      "id": "cui-scrollbars",
+      "name": "Scrollbars",
+      "category": "Layout",
+      "previewKind": "CUI_SCROLLBARS",
+      "elementType": "FRAME_CONTAINER",
+      "summary": "Cross-platform interactive vertical & horizontal scrollbars with drag thumb.",
+      "composeCode": "import com.composables.ui.components.VerticalScrollbar\n\nVerticalScrollbar(adapter = rememberScrollbarAdapter(scrollState))",
+      "docsUrl": "https://composables.com/ui/docs/scrollbars"
+    },
+    {
+      "id": "cui-separators",
+      "name": "Separators",
+      "category": "Layout",
+      "previewKind": "CUI_SEPARATORS",
+      "elementType": "DIVIDER_LINE",
+      "summary": "Crisp 1dp horizontal and vertical hairline separators bound to borderColor.",
+      "composeCode": "import com.composables.ui.components.HorizontalSeparator\n\nHorizontalSeparator(modifier = Modifier.fillMaxWidth())",
+      "docsUrl": "https://composables.com/ui/docs/separators"
+    },
+    {
+      "id": "cui-slider",
+      "name": "Slider",
+      "category": "Inputs",
+      "previewKind": "CUI_SLIDER",
+      "elementType": "ELASTIC_SLIDER",
+      "summary": "Precision range & continuous slider with adaptive thumb sizing.",
+      "composeCode": "import com.composables.ui.components.Slider\n\nSlider(value = value, onValueChange = { value = it }, valueRange = 0f..1f)",
+      "docsUrl": "https://composables.com/ui/docs/slider"
+    },
+    {
+      "id": "cui-switch",
+      "name": "Switch",
+      "category": "Inputs",
+      "previewKind": "CUI_SWITCH",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Spring-animated binary toggle switch with accessible role semantics.",
+      "composeCode": "import com.composables.ui.components.Switch\n\nSwitch(checked = enabled, onCheckedChange = { enabled = it })",
+      "docsUrl": "https://composables.com/ui/docs/switch"
+    },
+    {
+      "id": "cui-tabs",
+      "name": "Tabs",
+      "category": "Navigation",
+      "previewKind": "CUI_TABS",
+      "elementType": "FLOATING_NAV_BAR",
+      "summary": "Animated tab strip with sliding selection indicator and keyboard support.",
+      "composeCode": "import com.composables.ui.components.Tabs\n\nTabs(selectedIndex = index, onSelect = { index = it }) {\n    Tab(text = \"Design\")\n    Tab(text = \"Motion\")\n    Tab(text = \"Code\")\n}",
+      "docsUrl": "https://composables.com/ui/docs/tabs"
+    },
+    {
+      "id": "cui-text",
+      "name": "Text",
+      "category": "Layout",
+      "previewKind": "CUI_TEXT",
+      "elementType": "TEXT_BLOCK",
+      "summary": "Themed typography primitives with automatic contrast and muted hierarchy.",
+      "composeCode": "import com.composables.ui.components.Text\n\nText(\"Forma Studio\", style = Theme[typography][titleLarge])",
+      "docsUrl": "https://composables.com/ui/docs/text"
+    },
+    {
+      "id": "cui-text-fields",
+      "name": "Text Fields",
+      "category": "Inputs",
+      "previewKind": "CUI_TEXT_FIELD",
+      "elementType": "INPUT_FIELD",
+      "summary": "Focus-ring text inputs with leading/trailing slots, helper text, and error states.",
+      "composeCode": "import com.composables.ui.components.TextField\n\nTextField(value = query, onValueChange = { query = it }, placeholder = { Text(\"Search components...\") })",
+      "docsUrl": "https://composables.com/ui/docs/text-fields"
+    },
+    {
+      "id": "cui-toolbar",
+      "name": "Toolbar",
+      "category": "Navigation",
+      "previewKind": "CUI_TOOLBAR",
+      "elementType": "HEADER_BAR",
+      "summary": "Top & floating action toolbar with navigation icon, title, and trailing actions.",
+      "composeCode": "import com.composables.ui.components.Toolbar\n\nToolbar(title = { Text(\"Inspector\") }, navigationIcon = { IconButton(...) })",
+      "docsUrl": "https://composables.com/ui/docs/toolbar"
+    },
+    {
+      "id": "cui-tooltip",
+      "name": "Tooltip",
+      "category": "Feedback",
+      "previewKind": "CUI_TOOLTIP",
+      "elementType": "SONNER_TOAST",
+      "summary": "Portal-positioned hover & long-press tooltip with smart viewport placement.",
+      "composeCode": "import com.composables.ui.components.Tooltip\n\nTooltip(text = \"Duplicate layer (Ctrl+D)\") {\n    IconButton(onClick = { /* duplicate */ }) { Icon(...) }\n}",
+      "docsUrl": "https://composables.com/ui/docs/tooltip"
+    }
+  ]
+}

@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import com.motionui.playground.ui.components.MotionPresetLiveStage
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -108,8 +111,10 @@ fun MotionLabModal(
 
     Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.55f))
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.58f))
+            .statusBarsPadding()
+            .padding(top = 16.dp)
             .clickable { onDismiss() },
         contentAlignment = Alignment.BottomCenter
     ) {
@@ -175,26 +180,13 @@ fun MotionLabModal(
                         .height(128.dp)
                         .border(1.dp, chrome.hairline.copy(alpha = 0.5f), RoundedCornerShape(24.dp))
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Surface(
-                            shape = RoundedCornerShape((28f - 12f * liveT.coerceIn(0f, 1f)).dp),
-                            color = chrome.accent,
-                            modifier = Modifier.graphicsLayer {
-                                val s = 0.62f + 0.38f * liveT
-                                scaleX = s
-                                scaleY = s
-                                alpha = (0.35f + 0.65f * liveT).coerceIn(0f, 1f)
-                                translationY = (1f - liveT) * 26f
-                            }
-                        ) {
-                            Text(
-                                text = "${preset.code} · ${preset.label}",
-                                color = chrome.onAccent,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
-                            )
-                        }
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        MotionPresetLiveStage(
+                            preset = preset,
+                            progress = liveT,
+                            compact = false,
+                            modifier = Modifier.fillMaxSize()
+                        )
                         Text(
                             text = "Tap stage to replay",
                             color = chrome.textSecondary,
@@ -272,7 +264,7 @@ fun MotionLabModal(
                             Text("${(liveT * 100).toInt()}%", color = chrome.accent, fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                         Slider(
-                            value = liveT.coerceIn(0f, 1.3f),
+                            value = liveT.coerceIn(0f, 1f),
                             onValueChange = { isScrubbing = true; scrubProgress = it },
                             valueRange = 0f..1f
                         )

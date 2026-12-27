@@ -1,5 +1,6 @@
 package com.motionui.playground.ui.views
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -58,7 +59,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.motionui.playground.data.CatalogRegistry
 import com.motionui.playground.model.DriveDesignKit
+import com.motionui.playground.model.ElementType
 import com.motionui.playground.model.MotionPresetId
+import com.motionui.playground.ui.components.AutoLoopScreenTransitionStage
+import com.motionui.playground.ui.components.AutoLoopMotionPresetStage
+import com.motionui.playground.model.ScreenTransitionType
 import com.motionui.playground.model.StarterTemplate
 import com.motionui.playground.model.StudioPaletteId
 import com.motionui.playground.model.StudioProjectRecord
@@ -83,6 +88,9 @@ fun ProjectsHubView(
     onOpenDriveKits: () -> Unit,
     onOpenGeminiBridge: () -> Unit,
     onOpenMotionLab: (MotionPresetId) -> Unit,
+    onOpenCatalogSection: (CatalogSectionId) -> Unit,
+    onAddElementFromCloud: (ElementType) -> Unit,
+    onCopyCloudSnippet: (String, String) -> Unit,
     onCyclePalette: () -> Unit,
     onToggleDarkMode: () -> Unit,
     onCopyTokensCss: () -> Unit
@@ -91,6 +99,12 @@ fun ProjectsHubView(
     var activeTab by remember { mutableStateOf(HubTab.PROJECTS) }
     var searchQuery by remember { mutableStateOf("") }
     var motionCategory by remember { mutableStateOf("All") }
+    var motionSubTab by remember { mutableStateOf(0) }
+    var kitsSubTab by remember { mutableStateOf(0) }
+
+    BackHandler(enabled = activeTab != HubTab.PROJECTS) {
+        activeTab = HubTab.PROJECTS
+    }
 
     Box(
         modifier = Modifier
@@ -349,12 +363,52 @@ fun ProjectsHubView(
                                             }
                                         }
                                     }
-                                }
-                            }
+                                        }
                         }
                     }
 
                     HubTab.KITS -> {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = chrome.surfaceContainerHigh,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                            ) {
+                                Row(modifier = Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    listOf("Material", "Cloud Compose", "Drive Kits").forEachIndexed { idx, label ->
+                                        val active = kitsSubTab == idx
+                                        Surface(
+                                            onClick = { kitsSubTab = idx },
+                                            shape = RoundedCornerShape(999.dp),
+                                            color = if (active) chrome.accent else Color.Transparent,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                                                Text(
+                                                    label,
+                                                    color = if (active) chrome.onAccent else chrome.textSecondary,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (kitsSubTab == 0) {
+                                ComponentCatalogGrid(
+                                    onOpenSection = onOpenCatalogSection,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            } else if (kitsSubTab == 1) {
+                                CloudComposeCatalogView(
+                                    onAddElementToCanvas = onAddElementFromCloud,
+                                    onCopySnippet = onCopyCloudSnippet,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 92.dp),
@@ -459,6 +513,9 @@ fun ProjectsHubView(
                             }
                         }
                     }
+                            }
+                        }
+                    }
 
                     HubTab.MOTION -> {
                         val categories = listOf("All", "Expressive", "Transitions", "Micro", "Gestures")
@@ -478,12 +535,21 @@ fun ProjectsHubView(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column {
-                                        Text("Motion Library (M-01–M-10)", color = chrome.textPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                                        Text("Tap any preset to open the live Physics Lab", color = chrome.textSecondary, fontSize = 11.sp)
+                                        Text(
+                                            if (motionSubTab == 0) "Motion Library (M-01–M-10)" else "Screen Transitions (T-01–T-08)",
+                                            color = chrome.textPrimary,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 18.sp
+                                        )
+                                        Text(
+                                            if (motionSubTab == 0) "Live looping previews · tap any preset for Physics Lab" else "Live Screen A → B transition previews",
+                                            color = chrome.textSecondary,
+                                            fontSize = 11.sp
+                                        )
                                     }
                                     Surface(shape = RoundedCornerShape(999.dp), color = chrome.tertiaryContainer) {
                                         Text(
-                                            "10 LIVE",
+                                            if (motionSubTab == 0) "10 LIVE" else "8 LIVE",
                                             color = chrome.onTertiaryContainer,
                                             fontFamily = FontFamily.Monospace,
                                             fontSize = 10.sp,
@@ -493,69 +559,181 @@ fun ProjectsHubView(
                                     }
                                 }
                             }
+                            // Segmented toggle: Motion Presets (M-01..M-10) vs Screen Transitions (T-01..T-08)
                             item {
-                                Row(
-                                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = chrome.surfaceContainerHigh,
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    categories.forEach { cat ->
-                                        val selected = cat == motionCategory
-                                        Surface(
-                                            onClick = { motionCategory = cat },
-                                            shape = RoundedCornerShape(999.dp),
-                                            color = if (selected) chrome.accent else chrome.chipUnselectedBg
-                                        ) {
-                                            Text(
-                                                text = cat,
-                                                color = if (selected) chrome.onAccent else chrome.textPrimary,
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                                            )
+                                    Row(modifier = Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        listOf("Motion (M-01–10)", "Transitions (T-01–08)").forEachIndexed { idx, label ->
+                                            val active = motionSubTab == idx
+                                            Surface(
+                                                onClick = { motionSubTab = idx },
+                                                shape = RoundedCornerShape(999.dp),
+                                                color = if (active) chrome.accent else Color.Transparent,
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                                                    Text(
+                                                        label,
+                                                        color = if (active) chrome.onAccent else chrome.textSecondary,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
-                            items(items.chunked(2)) { pair ->
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    pair.forEach { preset ->
-                                        Surface(
-                                            onClick = { onOpenMotionLab(preset) },
-                                            shape = RoundedCornerShape(22.dp),
-                                            color = chrome.surfaceContainerHigh,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .border(1.dp, chrome.hairline.copy(alpha = 0.45f), RoundedCornerShape(22.dp))
-                                        ) {
-                                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    Surface(shape = RoundedCornerShape(7.dp), color = chrome.accentContainer) {
-                                                        Text(
-                                                            preset.code,
-                                                            color = chrome.onAccentContainer,
-                                                            fontFamily = FontFamily.Monospace,
-                                                            fontWeight = FontWeight.Bold,
-                                                            fontSize = 10.sp,
-                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                                        )
-                                                    }
-                                                    Text(preset.category, color = chrome.textSecondary, fontSize = 10.sp)
-                                                }
-                                                Text(preset.label, color = chrome.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (motionSubTab == 0) {
+                                item {
+                                    Row(
+                                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        categories.forEach { cat ->
+                                            val selected = cat == motionCategory
+                                            Surface(
+                                                onClick = { motionCategory = cat },
+                                                shape = RoundedCornerShape(999.dp),
+                                                color = if (selected) chrome.accent else chrome.chipUnselectedBg
+                                            ) {
                                                 Text(
-                                                    "k=${preset.defaultStiffness.toInt()} · ζ=${"%.2f".format(preset.defaultDamping)} · Lab ↗",
-                                                    color = chrome.accent,
-                                                    fontFamily = FontFamily.Monospace,
-                                                    fontSize = 10.sp
+                                                    text = cat,
+                                                    color = if (selected) chrome.onAccent else chrome.textPrimary,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                                                 )
                                             }
                                         }
                                     }
-                                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                                items(items.chunked(2)) { pair ->
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        pair.forEach { preset ->
+                                            Surface(
+                                                onClick = { onOpenMotionLab(preset) },
+                                                shape = RoundedCornerShape(22.dp),
+                                                color = chrome.surfaceContainerHigh,
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .border(1.dp, chrome.hairline.copy(alpha = 0.45f), RoundedCornerShape(22.dp))
+                                            ) {
+                                                Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Surface(shape = RoundedCornerShape(7.dp), color = chrome.accentContainer) {
+                                                            Text(
+                                                                preset.code,
+                                                                color = chrome.onAccentContainer,
+                                                                fontFamily = FontFamily.Monospace,
+                                                                fontWeight = FontWeight.Bold,
+                                                                fontSize = 10.sp,
+                                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                            )
+                                                        }
+                                                        Text(preset.category, color = chrome.textSecondary, fontSize = 10.sp)
+                                                    }
+                                                    // Live inline looping animation preview!
+                                                    AutoLoopMotionPresetStage(
+                                                        preset = preset,
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .height(72.dp)
+                                                            .border(1.dp, chrome.hairline.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                                                    )
+                                                    Text(preset.label, color = chrome.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    Text(
+                                                        "k=${preset.defaultStiffness.toInt()} · ζ=${"%.2f".format(preset.defaultDamping)} · Lab ↗",
+                                                        color = chrome.accent,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontSize = 10.sp
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            } else {
+                                // Screen Transitions Library (T-01..T-08) with live looping A -> B previews
+                                item {
+                                    Surface(
+                                        onClick = { onOpenCatalogSection(CatalogSectionId.TRANSITIONS) },
+                                        shape = RoundedCornerShape(18.dp),
+                                        color = chrome.accentContainer,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text("Interactive Full-Screen Transitions", color = chrome.onAccentContainer, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                                Text("Tap to test real Screen A → Screen B transitions full-screen", color = chrome.onAccentContainer.copy(alpha = 0.8f), fontSize = 11.sp)
+                                            }
+                                            Text("Open ↗", color = chrome.onAccentContainer, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                        }
+                                    }
+                                }
+                                items(ScreenTransitionType.entries.chunked(2)) { pair ->
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        pair.forEach { transition ->
+                                            val linkedPreset = MotionPresetId.entries.firstOrNull { it.linkedTransition == transition }
+                                                ?: MotionPresetId.SHARED_AXIS
+                                            Surface(
+                                                onClick = { onOpenMotionLab(linkedPreset) },
+                                                shape = RoundedCornerShape(22.dp),
+                                                color = chrome.surfaceContainerHigh,
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .border(1.dp, chrome.hairline.copy(alpha = 0.45f), RoundedCornerShape(22.dp))
+                                            ) {
+                                                Column(modifier = Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Surface(shape = RoundedCornerShape(7.dp), color = chrome.tertiaryContainer) {
+                                                            Text(
+                                                                transition.code,
+                                                                color = chrome.onTertiaryContainer,
+                                                                fontFamily = FontFamily.Monospace,
+                                                                fontWeight = FontWeight.Bold,
+                                                                fontSize = 10.sp,
+                                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                            )
+                                                        }
+                                                        Text("A → B", color = chrome.textSecondary, fontFamily = FontFamily.Monospace, fontSize = 10.sp)
+                                                    }
+                                                    AutoLoopScreenTransitionStage(
+                                                        transition = transition,
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .height(72.dp)
+                                                            .border(1.dp, chrome.hairline.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                                                    )
+                                                    Text(transition.label, color = chrome.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    Text(
+                                                        "Open in Lab (${linkedPreset.code}) ↗",
+                                                        color = chrome.accent,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontSize = 10.sp
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                    }
                                 }
                             }
                         }

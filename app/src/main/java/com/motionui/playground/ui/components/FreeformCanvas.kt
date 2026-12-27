@@ -381,30 +381,6 @@ fun FreeformCanvas(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
-                } else {
-                    Surface(
-                        modifier = Modifier
-                            .offset(barX.dp, barY.dp)
-                            .zIndex(2000f),
-                        shape = RoundedCornerShape(999.dp),
-                        color = chrome.floatingChromeElevated,
-                        shadowElevation = 8.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            MiniActionButton(Icons.Rounded.Palette, "Design", chrome.accent, onOpenDesignInspector)
-                            MiniActionButton(Icons.Rounded.Tune, "Motion", chrome.textPrimary, onOpenMotionInspector)
-                            MiniActionButton(Icons.Rounded.ContentCopy, null, chrome.textPrimary) {
-                                onDuplicateNode(selectedNode.id)
-                            }
-                            MiniActionButton(Icons.Rounded.DeleteOutline, null, chrome.danger) {
-                                onDeleteNode(selectedNode.id)
-                            }
-                        }
-                    }
                 }
             }
         }

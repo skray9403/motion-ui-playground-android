@@ -267,7 +267,8 @@ fun DesignInspectorSheetContent(
     node: CanvasNode,
     onAlign: (AlignMode) -> Unit,
     onApplyLanguage: (LanguageId) -> Unit,
-    onUpdate: ((CanvasNode) -> CanvasNode) -> Unit
+    onUpdate: ((CanvasNode) -> CanvasNode) -> Unit,
+    scrollable: Boolean = true
 ) {
     val chrome = LocalStudioChrome.current
     val tokens = DesignLanguages.get(node.languageId)
@@ -276,7 +277,7 @@ fun DesignInspectorSheetContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -507,14 +508,15 @@ fun MotionInspectorSheetContent(
     node: CanvasNode,
     screens: List<PlaygroundScreenModel>,
     onUpdate: ((CanvasNode) -> CanvasNode) -> Unit,
-    onReplay: () -> Unit
+    onReplay: () -> Unit,
+    scrollable: Boolean = true
 ) {
     val chrome = LocalStudioChrome.current
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp)

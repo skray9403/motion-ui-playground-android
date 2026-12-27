@@ -1,6 +1,6 @@
 {
   "schemaVersion": "motion-studio-kit-manifest-v1",
-  "updatedAt": "2026-12-26T22:15:00+05:30",
+  "updatedAt": "2026-12-27T10:20:00+05:30",
   "driveFolderUrl": "https://drive.google.com/drive/folders/1YFQGmSXry4SapeExm6fFqQNRZoflZ8Ir",
   "kits": [
     {
@@ -138,6 +138,14 @@
       "driveFileId": "1T1ffhQl8sSElay9oG2Znf6AaeMxb7bOK",
       "driveUrl": "https://drive.google.com/uc?export=download&id=1T1ffhQl8sSElay9oG2Znf6AaeMxb7bOK",
       "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/pro-charts-and-media.kit.json"
+    },
+    {
+      "id": "kit_composables_ui",
+      "name": "Composables UI (20 Components)",
+      "category": "Cloud Compose System",
+      "driveFileId": "141UD9HMXqZ2uLpD7T-aZcDScqoRzdOwQ",
+      "driveUrl": "https://drive.google.com/uc?export=download&id=141UD9HMXqZ2uLpD7T-aZcDScqoRzdOwQ",
+      "fallbackUrl": "https://raw.githubusercontent.com/skray9403/motion-ui-playground-android/main/studio-kits/composables-ui.kit.json"
     }
   ]
 }

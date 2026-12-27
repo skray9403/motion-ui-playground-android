@@ -1,6 +1,7 @@
 package com.motionui.playground.ui
 
 import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -41,6 +42,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.AddBox
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
@@ -102,6 +105,8 @@ import com.motionui.playground.ui.theme.LocalStudioChrome
 import com.motionui.playground.ui.views.DevHandoffView
 import com.motionui.playground.ui.views.MotionLabModal
 import com.motionui.playground.ui.views.ProjectsHubView
+import com.motionui.playground.ui.views.ComponentCatalogDetailView
+import com.motionui.playground.ui.views.CatalogSectionId
 import com.motionui.playground.ui.views.PrototypePlayerView
 import kotlinx.coroutines.delay
 
@@ -136,13 +141,45 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
     }
 
     var currentView by remember { mutableStateOf(FormaView.HUB) }
+    var previousView by remember { mutableStateOf(FormaView.HUB) }
     var activeDock by remember { mutableStateOf<StudioDock?>(null) }
     var activeLabPreset by remember { mutableStateOf<MotionPresetId?>(null) }
+    var activeCatalogSection by remember { mutableStateOf<CatalogSectionId?>(null) }
     var showMockupImportSheet by remember { mutableStateOf(false) }
     var showDriveKitsFromHub by remember { mutableStateOf(false) }
     var fabExpanded by remember { mutableStateOf(false) }
     var showNudgePad by remember { mutableStateOf(false) }
     var canvasZoom by remember { mutableFloatStateOf(0.84f) }
+
+    val canNavigateBack = activeLabPreset != null ||
+        activeCatalogSection != null ||
+        showMockupImportSheet ||
+        showDriveKitsFromHub ||
+        activeDock != null ||
+        fabExpanded ||
+        showNudgePad ||
+        currentView != FormaView.HUB
+
+    BackHandler(enabled = canNavigateBack) {
+        when {
+            activeLabPreset != null -> activeLabPreset = null
+            activeCatalogSection != null -> activeCatalogSection = null
+            showMockupImportSheet -> showMockupImportSheet = false
+            showDriveKitsFromHub -> showDriveKitsFromHub = false
+            activeDock != null -> activeDock = null
+            fabExpanded -> fabExpanded = false
+            showNudgePad -> showNudgePad = false
+            currentView == FormaView.PLAYER -> currentView = FormaView.EDITOR
+            currentView == FormaView.EXPORT -> currentView = previousView
+            currentView == FormaView.EDITOR -> {
+                if (state.selectedNodeId != null) {
+                    viewModel.selectNode(null)
+                } else {
+                    currentView = FormaView.HUB
+                }
+            }
+        }
+    }
 
     val jsonFileLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -190,8 +227,14 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
                     },
                     onOpenMockupImport = { showMockupImportSheet = true },
                     onOpenDriveKits = { showDriveKitsFromHub = true },
-                    onOpenGeminiBridge = { currentView = FormaView.EXPORT },
+                    onOpenGeminiBridge = { previousView = FormaView.HUB; currentView = FormaView.EXPORT },
                     onOpenMotionLab = { preset -> activeLabPreset = preset },
+                    onOpenCatalogSection = { sec -> activeCatalogSection = sec },
+                    onAddElementFromCloud = { type ->
+                        viewModel.addNode(type)
+                        currentView = FormaView.EDITOR
+                    },
+                    onCopyCloudSnippet = { code, label -> copyAndNotify(code, label) },
                     onCyclePalette = viewModel::cyclePalette,
                     onToggleDarkMode = viewModel::toggleDarkMode,
                     onCopyTokensCss = {
@@ -281,7 +324,7 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
                                 }
                             }
                             Surface(
-                                onClick = { currentView = FormaView.EXPORT },
+                                onClick = { previousView = FormaView.EDITOR; currentView = FormaView.EXPORT },
                                 shape = RoundedCornerShape(999.dp),
                                 color = chrome.tertiaryContainer,
                                 modifier = Modifier.size(34.dp)
@@ -546,6 +589,110 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
                         }
                     }
 
+                    // 3b. Unscaled Always-Reachable Contextual Selection Bar (Freeform + Adaptive)
+                    val selForBar = state.selectedNode
+                    if (selForBar != null) {
+                        Surface(
+                            color = chrome.floatingChromeElevated,
+                            tonalElevation = 4.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(0.5.dp, chrome.hairline.copy(alpha = 0.6f))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = chrome.accentContainer
+                                ) {
+                                    Text(
+                                        text = "${selForBar.type.code} · ${selForBar.layerName}",
+                                        color = chrome.onAccentContainer,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                    )
+                                }
+                                Surface(
+                                    onClick = { activeDock = StudioDock.INSPECT },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = chrome.accent
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.Palette, contentDescription = "Design", tint = chrome.onAccent, modifier = Modifier.size(14.dp))
+                                        Text("Design", color = chrome.onAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                Surface(
+                                    onClick = { activeDock = StudioDock.MOTION },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = chrome.surfaceContainerHigh
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.Tune, contentDescription = "Motion", tint = chrome.textPrimary, modifier = Modifier.size(14.dp))
+                                        Text("Motion", color = chrome.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                                Surface(
+                                    onClick = { viewModel.duplicateNode(selForBar.id) },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = chrome.surfaceContainerHigh
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplicate", tint = chrome.textPrimary, modifier = Modifier.size(14.dp))
+                                        Text("Copy", color = chrome.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                    }
+                                }
+                                Surface(
+                                    onClick = { viewModel.deleteNode(selForBar.id) },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = chrome.danger.copy(alpha = 0.14f)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = chrome.danger, modifier = Modifier.size(14.dp))
+                                        Text("Delete", color = chrome.danger, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                                Surface(
+                                    onClick = { viewModel.selectNode(null) },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = chrome.chipUnselectedBg
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = "Deselect",
+                                        tint = chrome.textSecondary,
+                                        modifier = Modifier.padding(6.dp).size(14.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // 4. Edge-to-Edge Connected M3 Bottom Bar (6 Studio Tools)
                     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(chrome.hairline.copy(alpha = 0.55f)))
                     Row(
@@ -612,7 +759,7 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
                 DevHandoffView(
                     snapshot = viewModel.exportSnapshot(),
                     optionalApiKey = state.optionalGeminiApiKey,
-                    onBack = { currentView = FormaView.EDITOR },
+                    onBack = { currentView = previousView },
                     onCopyText = { text, msg -> copyAndNotify(text, msg) },
                     onShareMockupJson = { jsonText -> shareMockupJson(jsonText) },
                     onSaveApiKey = { key -> viewModel.saveOptionalGeminiApiKey(context, key) }
@@ -683,7 +830,8 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
                                     node = selNode,
                                     onAlign = { mode -> viewModel.alignNode(selNode.id, mode) },
                                     onApplyLanguage = { lang -> viewModel.applyLanguageToNode(selNode.id, lang) },
-                                    onUpdate = { transform -> viewModel.updateNode(selNode.id, true, transform) }
+                                    onUpdate = { transform -> viewModel.updateNode(selNode.id, true, transform) },
+                                    scrollable = false
                                 )
                             } else {
                                 Text(
@@ -737,7 +885,8 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
                                     node = selMotion,
                                     screens = state.allScreensInActivePage,
                                     onUpdate = { transform -> viewModel.updateNode(selMotion.id, true, transform) },
-                                    onReplay = viewModel::triggerReplay
+                                    onReplay = viewModel::triggerReplay,
+                                    scrollable = false
                                 )
                             } else {
                                 Text(
@@ -907,6 +1056,20 @@ fun PlaygroundScreen(viewModel: PlaygroundViewModel) {
         }
 
         // Interactive Motion Lab Modal
+        // Full-Screen Interactive Component Catalog & Transitions Showcase
+        activeCatalogSection?.let { sec ->
+            ComponentCatalogDetailView(
+                section = sec,
+                onBack = { activeCatalogSection = null },
+                onAddElementToCanvas = { type ->
+                    viewModel.addNode(type)
+                    activeCatalogSection = null
+                    currentView = FormaView.EDITOR
+                },
+                onCopyCode = { code, msg -> copyAndNotify(code, msg) }
+            )
+        }
+
         activeLabPreset?.let { preset ->
             MotionLabModal(
                 preset = preset,

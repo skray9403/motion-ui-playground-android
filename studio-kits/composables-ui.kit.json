@@ -1,0 +1,136 @@
+{
+  "id": "kit_composables_ui",
+  "name": "Composables UI (20 Components)",
+  "version": "1.0.0",
+  "author": "Composable Horizons (MIT)",
+  "category": "Cloud Compose System",
+  "description": "All 20 open-source adaptive Touch/Pointer Jetpack Compose components from composablehorizons/composables-ui.",
+  "tokens": {
+    "primaryHex": "#18181B",
+    "surfaceHex": "#F4F4F4",
+    "accentHex": "#2563EB",
+    "cornerRadiusDp": 12
+  },
+  "components": [
+    {
+      "id": "cui-buttons",
+      "name": "Buttons",
+      "elementType": "ACTION_BUTTON",
+      "summary": "Adaptive Primary, Secondary, Destructive & Ghost buttons that scale for touch vs. pointer."
+    },
+    {
+      "id": "cui-alert-dialog",
+      "name": "Alert Dialog",
+      "elementType": "MODAL_SHEET",
+      "summary": "Accessible modal dialog with focus trap, scrim dismissal, and action bar."
+    },
+    {
+      "id": "cui-bottom-sheet",
+      "name": "Bottom Sheet",
+      "elementType": "MODAL_SHEET",
+      "summary": "Physics-driven modal & persistent bottom sheet with multi-detent drag handle."
+    },
+    {
+      "id": "cui-checkbox",
+      "name": "Checkbox",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Accessible checkbox with keyboard focus ring and touch/pointer hit targets."
+    },
+    {
+      "id": "cui-tristate-checkbox",
+      "name": "Tri-State Checkbox",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Parent selection checkbox supporting On, Indeterminate, and Off states."
+    },
+    {
+      "id": "cui-disclosure",
+      "name": "Disclosure",
+      "elementType": "FEATURE_CARD",
+      "summary": "Expandable accordion section with animated chevron and accessible ARIA state."
+    },
+    {
+      "id": "cui-dropdown-menu",
+      "name": "Dropdown Menu",
+      "elementType": "MODAL_SHEET",
+      "summary": "Portal-anchored context menu with keyboard traversal and section dividers."
+    },
+    {
+      "id": "cui-icon",
+      "name": "Icon",
+      "elementType": "ICON_BADGE",
+      "summary": "ImageVector-based icon inheriting LocalContentColor with semantic tint tokens."
+    },
+    {
+      "id": "cui-navigation-bar",
+      "name": "Navigation Bar",
+      "elementType": "TAB_BAR",
+      "summary": "Adaptive bottom navigation bar with active indicator pill and label layout."
+    },
+    {
+      "id": "cui-progress",
+      "name": "Progress Indicators",
+      "elementType": "METRIC_TILE",
+      "summary": "Determinate & indeterminate linear and circular progress indicators."
+    },
+    {
+      "id": "cui-radio-group",
+      "name": "Radio Group",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Mutually exclusive radio options with keyboard arrow-key navigation."
+    },
+    {
+      "id": "cui-scrollbars",
+      "name": "Scrollbars",
+      "elementType": "FRAME_CONTAINER",
+      "summary": "Cross-platform interactive vertical & horizontal scrollbars with drag thumb."
+    },
+    {
+      "id": "cui-separators",
+      "name": "Separators",
+      "elementType": "DIVIDER_LINE",
+      "summary": "Crisp 1dp horizontal and vertical hairline separators bound to borderColor."
+    },
+    {
+      "id": "cui-slider",
+      "name": "Slider",
+      "elementType": "ELASTIC_SLIDER",
+      "summary": "Precision range & continuous slider with adaptive thumb sizing."
+    },
+    {
+      "id": "cui-switch",
+      "name": "Switch",
+      "elementType": "TOGGLE_ROW",
+      "summary": "Spring-animated binary toggle switch with accessible role semantics."
+    },
+    {
+      "id": "cui-tabs",
+      "name": "Tabs",
+      "elementType": "FLOATING_NAV_BAR",
+      "summary": "Animated tab strip with sliding selection indicator and keyboard support."
+    },
+    {
+      "id": "cui-text",
+      "name": "Text",
+      "elementType": "TEXT_BLOCK",
+      "summary": "Themed typography primitives with automatic contrast and muted hierarchy."
+    },
+    {
+      "id": "cui-text-fields",
+      "name": "Text Fields",
+      "elementType": "INPUT_FIELD",
+      "summary": "Focus-ring text inputs with leading/trailing slots, helper text, and error states."
+    },
+    {
+      "id": "cui-toolbar",
+      "name": "Toolbar",
+      "elementType": "HEADER_BAR",
+      "summary": "Top & floating action toolbar with navigation icon, title, and trailing actions."
+    },
+    {
+      "id": "cui-tooltip",
+      "name": "Tooltip",
+      "elementType": "SONNER_TOAST",
+      "summary": "Portal-positioned hover & long-press tooltip with smart viewport placement."
+    }
+  ]
+}
