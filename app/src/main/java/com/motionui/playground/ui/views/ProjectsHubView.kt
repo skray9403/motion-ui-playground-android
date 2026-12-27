@@ -512,10 +512,9 @@ fun ProjectsHubView(
                                     }
                                 }
                             }
-                        }
-                    }
                             }
                         }
+                    }
                     }
 
                     HubTab.MOTION -> {
