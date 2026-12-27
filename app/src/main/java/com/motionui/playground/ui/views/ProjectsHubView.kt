@@ -358,12 +358,14 @@ fun ProjectsHubView(
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis
                                                         )
-                                                    }
                                                 }
                                             }
                                         }
                                     }
+                                }
+                            }
                         }
+                    }
                     }
 
                     HubTab.KITS -> {
