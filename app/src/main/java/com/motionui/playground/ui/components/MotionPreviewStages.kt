@@ -226,7 +226,7 @@ fun MotionPresetLiveStage(
                 ) {}
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = chrome.tertiary,
+                    color = chrome.tertiaryContainer,
                     shadowElevation = (2f + 10f * tClamped).dp,
                     modifier = Modifier
                         .width(cardW * 0.82f)
@@ -239,7 +239,7 @@ fun MotionPresetLiveStage(
                         }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("Hero", color = chrome.onTertiary, fontWeight = FontWeight.Bold, fontSize = if (compact) 10.sp else 13.sp)
+                        Text("Hero", color = chrome.onTertiaryContainer, fontWeight = FontWeight.Bold, fontSize = if (compact) 10.sp else 13.sp)
                     }
                 }
             }

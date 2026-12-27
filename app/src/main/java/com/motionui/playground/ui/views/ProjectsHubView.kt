@@ -363,7 +363,6 @@ fun ProjectsHubView(
                                             }
                                         }
                                     }
-                                        }
                         }
                     }
 
@@ -687,7 +686,7 @@ fun ProjectsHubView(
                                 items(ScreenTransitionType.entries.chunked(2)) { pair ->
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                         pair.forEach { transition ->
-                                            val linkedPreset = MotionPresetId.entries.firstOrNull { it.linkedTransition == transition }
+                                            val linkedPreset = MotionPresetId.entries.firstOrNull { it.screenTransition == transition }
                                                 ?: MotionPresetId.SHARED_AXIS
                                             Surface(
                                                 onClick = { onOpenMotionLab(linkedPreset) },
